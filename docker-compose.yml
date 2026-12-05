@@ -1,0 +1,120 @@
+# MindSense V1: six services (03_ARCHITECTURE_AND_DESIGN.md §2).
+#
+#   web    -> React app in the browser
+#   api    -> FastAPI: accepts requests, saves data, queues jobs, answers status polls
+#   worker -> Celery: runs transcription + ML in the background (D-36)
+#   beat   -> Celery Beat: triggers the hourly audio cleanup
+#   redis  -> the job queue (holds only "process session X" messages, no user data)
+#   db     -> PostgreSQL: all permanent data, including job status
+#
+# Audio protections (D-42, D-45), enforced here rather than trusted to code:
+#   - audio_store: encrypted audio files only. Never included in backups.
+#   - audio_keys:  a RAM-only (tmpfs) volume holding the per-file keys. It never touches disk and
+#                  is wiped on restart, so a destroyed key is gone for good. Never backed up.
+#   - /scratch:    a RAM-only temp folder (TMPDIR). The only place decrypted audio may exist,
+#                  briefly, during processing.
+#   - read_only:   api and worker cannot write anywhere else, so no stray plain-audio copies.
+#   - core: 0:     a crashing process cannot dump memory (which might hold audio) to disk.
+# Host requirement: swap disabled or encrypted (documented in 03 §8.3).
+
+x-backend: &backend
+  build: ./backend
+  env_file: .env
+  environment:
+    TMPDIR: /scratch
+    AUDIO_STORE_DIR: /data/audio_store
+    AUDIO_KEYS_DIR: /data/audio_keys
+    AUDIO_KEK_FILE: /run/secrets/audio_kek
+  read_only: true
+  tmpfs:
+    - /scratch:size=512m,mode=1777
+  ulimits:
+    core: 0
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_started
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-mindsense}
+      POSTGRES_USER: ${POSTGRES_USER:-mindsense}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mindsense} -d ${POSTGRES_DB:-mindsense}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+  api:
+    <<: *backend
+    # Apply migrations, create the first admin if missing, then serve.
+    command: >
+      sh -c "alembic upgrade head && python -m app.seed.create_admin; exec uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    environment:
+      TMPDIR: /scratch
+      AUDIO_STORE_DIR: /data/audio_store
+      AUDIO_KEYS_DIR: /data/audio_keys
+      AUDIO_KEK_FILE: /run/secrets/audio_kek
+      ADMIN_PASSWORD_FILE: /run/secrets/admin_password
+    secrets: [audio_kek, admin_password]
+    volumes:
+      - audio_store:/data/audio_store
+      - audio_keys:/data/audio_keys
+    ports:
+      - "8000:8000"
+
+  worker:
+    <<: *backend
+    command: ["celery", "-A", "app.worker.celery_app", "worker", "--loglevel=INFO", "--concurrency=1"]
+    secrets: [audio_kek]
+    volumes:
+      - audio_store:/data/audio_store
+      - audio_keys:/data/audio_keys
+
+  beat:
+    <<: *backend
+    # Beat only sends the hourly trigger; it never touches audio, so it gets no audio volumes or KEK.
+    command: ["celery", "-A", "app.worker.celery_app", "beat", "--loglevel=INFO",
+              "--schedule=/scratch/celerybeat-schedule"]
+
+  web:
+    image: node:20-alpine
+    working_dir: /web
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    volumes:
+      - ./frontend:/web
+    ports:
+      - "5173:5173"
+    depends_on: [api]
+
+volumes:
+  pg_data:
+  redis_data:
+  audio_store:          # encrypted audio only; EXCLUDE from every backup
+  audio_keys:           # RAM keystore; EXCLUDE from every backup
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: "size=16m,uid=1000,mode=0700"
+
+secrets:
+  audio_kek:            # 32 random bytes, base64; create with scripts/make_secrets.sh
+    file: ./secrets/audio_kek
+  admin_password:       # at least 12 characters
+    file: ./secrets/admin_password
