@@ -15,7 +15,9 @@ def test_approve_creates_invite_code_and_allows_login(client):
     uid = r.json()["userId"]
     out = client.patch(f"/api/v1/admin/users/{uid}", json={"action": "APPROVE"}, headers=a).json()
     assert out["status"] == "ACTIVE" and re.fullmatch(r"MS-[A-Z2-9]{5}-[A-Z2-9]{5}", out["inviteCode"])
-    assert login(client, body["email"]).status_code == 200
+    token = login(client, body["email"]).json()["token"]
+    me = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"}).json()
+    assert me["inviteCode"] == out["inviteCode"]
 
 
 def test_reject_pending_counselor(client):

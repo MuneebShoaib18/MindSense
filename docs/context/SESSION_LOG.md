@@ -75,3 +75,13 @@ Template:
 - Decisions: D-48
 - Next: Phase 2 frontend; decide on login rate limiting; then Phase 3
 - Blockers: model training blocked until Gate G1; Docker not yet tried on a real host
+
+## 2026-12-05 · Phase 2 frontend
+- Worked on: screens 1 to 4 and 9 (Login, Sign Up, Participant Dashboard, Consent & Privacy, Admin), plus a Counselor Dashboard shell.
+- Done:
+  - `frontend/src/`: `api.ts` (client, error shape, token), `auth.tsx` (session context), `components/` (Layout with role nav, Toggle, SupportNotice with D-46 texts), `pages/`, `styles.css` (from the mock-ups).
+  - `GET /auth/me` returns the counselor's `inviteCode`; test added.
+  - Checked end to end in Chromium against the real API: counselor sign-up, pending login, admin approval, invite code, participant sign-up, consent, linking, sharing off, logout, role guards, account deletion, mobile layout.
+- Decisions: D-49; resolved Q13
+- Next: Phase 3 (check-in capture)
+- Blockers: model training blocked until Gate G1; Docker not yet tried on a real host

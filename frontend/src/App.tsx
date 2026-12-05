@@ -1,25 +1,52 @@
-import { useEffect, useState } from "react";
-import { SAFETY_TEXT } from "./safetyText";
+import type { ReactNode } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import type { Role } from "./api";
+import { AuthProvider, homeFor, useAuth } from "./auth";
+import Layout from "./components/Layout";
+import Admin from "./pages/Admin";
+import CounselorDashboard from "./pages/CounselorDashboard";
+import Login from "./pages/Login";
+import ParticipantDashboard from "./pages/ParticipantDashboard";
+import Privacy from "./pages/Privacy";
+import Signup from "./pages/Signup";
 
-// Phase 1 placeholder: proves the browser can reach the API. Real screens arrive in Phase 4 and later.
-export default function App() {
-  const [health, setHealth] = useState("checking...");
+// Client-side guard for navigation only. The server checks the role on every request.
+function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
+  const { me } = useAuth();
+  if (!me) return <Navigate to="/login" replace />;
+  if (me.role !== role) return <Navigate to={homeFor(me.role)} replace />;
+  return <>{children}</>;
+}
 
-  useEffect(() => {
-    fetch("/api/v1/health")
-      .then((r) => r.json())
-      .then((d) => setHealth(`API ${d.status}, database ${d.database}`))
-      .catch(() => setHealth("API not reachable"));
-  }, []);
+function PublicOnly({ children }: { children: ReactNode }) {
+  const { me } = useAuth();
+  return me ? <Navigate to={homeFor(me.role)} replace /> : <>{children}</>;
+}
 
+function AppRoutes() {
+  const { me, loading } = useAuth();
+  if (loading) return <div className="empty" style={{ padding: 40 }}>Loading...</div>;
   return (
-    <main style={{ fontFamily: "system-ui, sans-serif", maxWidth: 640, margin: "3rem auto", padding: "0 1rem" }}>
-      <h1>MindSense</h1>
-      <p>Development build. {health}</p>
-      <p>{SAFETY_TEXT.disclaimer}</p>
-      <p>
-        <strong>{SAFETY_TEXT.notMonitored}</strong>
-      </p>
-    </main>
+    <Routes>
+      <Route path="/login" element={<PublicOnly><Login /></PublicOnly>} />
+      <Route path="/signup" element={<PublicOnly><Signup /></PublicOnly>} />
+      <Route element={me ? <Layout /> : <Navigate to="/login" replace />}>
+        <Route path="/dashboard" element={<RequireRole role="PARTICIPANT"><ParticipantDashboard /></RequireRole>} />
+        <Route path="/privacy" element={<RequireRole role="PARTICIPANT"><Privacy /></RequireRole>} />
+        <Route path="/counselor" element={<RequireRole role="COUNSELOR"><CounselorDashboard /></RequireRole>} />
+        <Route path="/admin" element={<RequireRole role="ADMIN"><Admin /></RequireRole>} />
+      </Route>
+      <Route path="*" element={<Navigate to={me ? homeFor(me.role) : "/login"} replace />} />
+    </Routes>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </AuthProvider>
   );
 }

@@ -75,6 +75,7 @@ class MeOut(CamelModel):
     email: str
     role: str
     status: str
+    invite_code: str | None = None  # counselors only: the code they give to participants
 
 
 # ---- Privacy (UC-03) ----

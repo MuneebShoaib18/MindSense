@@ -15,7 +15,7 @@
 | POST | `/auth/register` | `{ fullName, email, password, role: "PARTICIPANT"\|"COUNSELOR", isAdult: true, licenseNo?, institution? }` | `201 { userId, status: "ACTIVE"\|"PENDING" }` | 409 `EMAIL_EXISTS`, 422 `VALIDATION_ERROR` |
 | POST | `/auth/login` | `{ email, password }` | `200 { token, role, status }` | 401 `INVALID_CREDENTIALS` (generic), 403 `ACCOUNT_PENDING` / `ACCOUNT_DEACTIVATED` |
 | POST | `/auth/logout` | none | `204` (ends all of the user's sessions, D-48) | none |
-| GET | `/auth/me` | none | `200 { userId, fullName, email, role, status }` | 401 `NOT_AUTHENTICATED` |
+| GET | `/auth/me` | none | `200 { userId, fullName, email, role, status, inviteCode }` (`inviteCode` for counselors only) | 401 `NOT_AUTHENTICATED` |
 
 Any protected route without a valid, current token gives 401 `NOT_AUTHENTICATED`; the wrong role gives 403 `ACCESS_DENIED`. Validation errors give 422 `VALIDATION_ERROR` with `fields: [ { field, message } ]` (values are never echoed). Passwords need 10+ characters with a letter and a number (D-48).
 

@@ -72,4 +72,11 @@ def logout(user: User = Depends(current_user), db: Session = Depends(get_db)) ->
 
 @router.get("/me", response_model=MeOut)
 def me(user: User = Depends(current_user)) -> MeOut:
-    return MeOut(user_id=user.id, full_name=user.full_name, email=user.email, role=user.role, status=user.status)
+    return MeOut(
+        user_id=user.id,
+        full_name=user.full_name,
+        email=user.email,
+        role=user.role,
+        status=user.status,
+        invite_code=user.invite_code if user.role == Role.COUNSELOR else None,
+    )

@@ -356,3 +356,12 @@ The project owner approved in-app-only notifications (no email or SMS in V1) and
 - **Account deletion:** participants and counselors only (`409 ADMIN_DELETE_NOT_ALLOWED` for admins). Deleting a counselor makes their unseen items UNDELIVERABLE and turns sharing off for linked participants (the link clears through `ON DELETE SET NULL`). Audio key destruction is wired in Phase 3, when the audio store exists.
 - **Added `GET /auth/me`** for the frontend (returns the user's own account fields only).
 - Not done (open for the team): login rate limiting or lockout; email verification and password reset stay out of scope (Q14).
+
+**D-49 · 2026-12-05 · Phase 2 frontend choices** *(Implements screens 1 to 4 and 9; changes no approved behaviour)*
+- **Stack:** Vite + React 18 + TypeScript (from Phase 1) with **React Router 6**. Styling is **plain CSS ported from the mock-up `base.css`**, not Tailwind, so the screens match the approved mock-ups exactly with no extra build tooling. This settles the open part of Q13; Tailwind can still be added later if the team prefers.
+- **Token storage:** `sessionStorage` (cleared when the tab closes, never in a URL). Any 401 clears it and returns to Login. Client route guards are for navigation only; the server checks every request.
+- **After sign-up**, a participant is logged in and taken to Privacy to give consent; a counselor is sent to Login with a "waiting for approval" notice.
+- **Counselor invite code** is shown on the counselor dashboard shell; `GET /auth/me` now returns `inviteCode` for counselors only.
+- **Mock-up corrections:** the mock-ups predate D-27 and show an Anxiety AI estimate and "5 to 10 questions". The built screens follow the current design (AI estimates for Depression and PTSD only; 7 prompts plus PHQ-8, GAD-7 and PC-PTSD-5). Consent text names both, shows the escalation policy (D-43), and states that answers are never sent to outside AI services.
+- **Destructive actions confirm first:** withdrawing consent, linking a different counselor, admin Reject and Deactivate (browser confirm); account deletion requires typing DELETE.
+- Participant dashboard and counselor dashboard are **shells**: "Start check-in" is disabled until Phase 3; results, notifications and cases are empty states until later phases.
