@@ -343,3 +343,16 @@ The project owner approved in-app-only notifications (no email or SMS in V1) and
 - **Docker Compose enforces D-45**: `read_only` root filesystem for api, worker and beat; `/scratch` tmpfs as `TMPDIR`; `audio_keys` as a tmpfs volume (uid 1000, mode 0700); core dumps off (`ulimits: core: 0`); the KEK as a Docker secret given only to api and worker; Beat gets no audio volumes and no KEK.
 - **Postgres password** stays in the git-ignored `.env` (used by both the db service and `DATABASE_URL`); only the KEK and the admin password are Docker secrets.
 
+
+**D-48 · 2026-12-05 · Phase 2 backend choices: auth, consent and admin rules** *(Implements UC-01, UC-02, UC-03, UC-09; adds one column, no table)*
+- **Tokens:** signed JWT (HS256, PyJWT), 60 minutes, carrying only the user id, role and `token_version`. The signing key is a Docker secret (`secrets/jwt_secret`) given only to the api service.
+- **Logout and deactivation revoke tokens at once** through a new column `users.token_version` (migration `0003`). Logout raises it, so it ends the user's sessions on every device. Reason: a real server-side logout without a token table (the model stays at 7 tables). Alternative rejected: a token denylist table.
+- **Every request re-reads the user**, so a deactivated account is refused immediately.
+- **Passwords:** at least 10 characters with a letter and a number (UC-01 "weak password gives a field error"). Login errors are generic; PENDING or DEACTIVATED is revealed only after a correct password. Unknown emails are checked against a dummy hash so timing does not reveal accounts.
+- **Consent:** a participant's `consents` row is created at registration with nothing granted or shared. Granting must name the current policy version (`CONSENT_POLICY_VERSION`, default `1.0`), else `409 POLICY_VERSION_MISMATCH`. **Withdrawing consent also turns sharing off** under the D-44 rules. Linking and turning sharing on require consent (`409 CONSENT_REQUIRED`).
+- **Sharing-off rules (D-44) apply to SEEN and REVIEWED items alike:** both keep their status and get `notification_access_revoked_at`. AWAITING_COUNSELOR becomes WITHDRAWN. The same rules run when consent is withdrawn or a different counselor is linked.
+- **Invite codes:** `MS-XXXXX-XXXXX` from a 32-letter alphabet without 0/O and 1/I, case-insensitive on entry; created on APPROVE (or on ACTIVATE of a counselor who never had one).
+- **Admin status changes:** APPROVE and REJECT only for PENDING counselors (REJECT gives DEACTIVATED, as there is no REJECTED status); ACTIVATE only from DEACTIVATED; DEACTIVATE from ACTIVE or PENDING. Other changes give `409 INVALID_STATUS_CHANGE`. An admin cannot change their own status.
+- **Account deletion:** participants and counselors only (`409 ADMIN_DELETE_NOT_ALLOWED` for admins). Deleting a counselor makes their unseen items UNDELIVERABLE and turns sharing off for linked participants (the link clears through `ON DELETE SET NULL`). Audio key destruction is wired in Phase 3, when the audio store exists.
+- **Added `GET /auth/me`** for the frontend (returns the user's own account fields only).
+- Not done (open for the team): login rate limiting or lockout; email verification and password reset stay out of scope (Q14).

@@ -71,7 +71,8 @@ services:
       AUDIO_KEYS_DIR: /data/audio_keys
       AUDIO_KEK_FILE: /run/secrets/audio_kek
       ADMIN_PASSWORD_FILE: /run/secrets/admin_password
-    secrets: [audio_kek, admin_password]
+      JWT_SECRET_FILE: /run/secrets/jwt_secret
+    secrets: [audio_kek, admin_password, jwt_secret]
     volumes:
       - audio_store:/data/audio_store
       - audio_keys:/data/audio_keys
@@ -118,3 +119,5 @@ secrets:
     file: ./secrets/audio_kek
   admin_password:       # at least 12 characters
     file: ./secrets/admin_password
+  jwt_secret:           # signs login tokens (D-48); only the api service gets it
+    file: ./secrets/jwt_secret

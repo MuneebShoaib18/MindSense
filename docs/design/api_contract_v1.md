@@ -14,20 +14,23 @@
 |---|---|---|---|---|
 | POST | `/auth/register` | `{ fullName, email, password, role: "PARTICIPANT"\|"COUNSELOR", isAdult: true, licenseNo?, institution? }` | `201 { userId, status: "ACTIVE"\|"PENDING" }` | 409 `EMAIL_EXISTS`, 422 `VALIDATION_ERROR` |
 | POST | `/auth/login` | `{ email, password }` | `200 { token, role, status }` | 401 `INVALID_CREDENTIALS` (generic), 403 `ACCOUNT_PENDING` / `ACCOUNT_DEACTIVATED` |
-| POST | `/auth/logout` | none | `204` | none |
+| POST | `/auth/logout` | none | `204` (ends all of the user's sessions, D-48) | none |
+| GET | `/auth/me` | none | `200 { userId, fullName, email, role, status }` | 401 `NOT_AUTHENTICATED` |
+
+Any protected route without a valid, current token gives 401 `NOT_AUTHENTICATED`; the wrong role gives 403 `ACCESS_DENIED`. Validation errors give 422 `VALIDATION_ERROR` with `fields: [ { field, message } ]` (values are never echoed). Passwords need 10+ characters with a letter and a number (D-48).
 
 ## 2. Consent, privacy and escalation policy (UC-03)
 | Method | Path | Body | Success | Errors |
 |---|---|---|---|---|
 | GET | `/privacy/consent` | none | `200` with the body below | none |
-| PUT | `/privacy/consent` | `{ isGranted, policyVersion }` | `200` (same shape) | none |
-| POST | `/privacy/link` | `{ inviteCode, sharingEnabled }` | `200` (same shape). Linking a different counselor applies the "sharing off" rules to the old counselor's notifications; the new counselor receives no old notifications (D-44). | 404 `INVALID_INVITE_CODE`, 409 `COUNSELOR_UNAVAILABLE` |
-| PATCH | `/privacy/sharing` | `{ sharingEnabled }` | `200` (same shape). **Off:** `AWAITING_COUNSELOR` becomes `WITHDRAWN`; `SEEN` items keep their status and get `notificationAccessRevokedAt` (they cannot be recalled); counselor access ends at once. **On:** restores read access only; **never resends or recreates** notifications (D-44). | 409 `NO_COUNSELOR_LINKED` |
-| DELETE | `/account` | `{ confirm: true }` | `204` (cascade delete; audio keys destroyed and files deleted at once) | none |
+| PUT | `/privacy/consent` | `{ isGranted, policyVersion }` | `200` (same shape). Withdrawing consent also turns sharing off (D-48). | 409 `POLICY_VERSION_MISMATCH` |
+| POST | `/privacy/link` | `{ inviteCode, sharingEnabled }` | `200` (same shape). Linking a different counselor applies the "sharing off" rules to the old counselor's notifications; the new counselor receives no old notifications (D-44). | 404 `INVALID_INVITE_CODE`, 409 `COUNSELOR_UNAVAILABLE`, 409 `CONSENT_REQUIRED` |
+| PATCH | `/privacy/sharing` | `{ sharingEnabled }` | `200` (same shape). **Off:** `AWAITING_COUNSELOR` becomes `WITHDRAWN`; `SEEN` items keep their status and get `notificationAccessRevokedAt` (they cannot be recalled); counselor access ends at once. **On:** restores read access only; **never resends or recreates** notifications (D-44). | 409 `NO_COUNSELOR_LINKED`, 409 `CONSENT_REQUIRED` |
+| DELETE | `/account` | `{ confirm: true }` | `204` (cascade delete; audio keys destroyed and files deleted at once) | 422 `CONFIRMATION_REQUIRED`, 409 `ADMIN_DELETE_NOT_ALLOWED` |
 
 `GET /privacy/consent` returns:
 ```json
-{ "isGranted": true, "policyVersion": "1.3", "sharingEnabled": true,
+{ "isGranted": true, "policyVersion": "1.0", "currentPolicyVersion": "1.0", "sharingEnabled": true,
   "counselor": { "name": "...", "institution": "...", "available": true } | null,
   "escalationPolicy": "MindSense is not monitored in real time and is not an emergency service. No counselor or emergency team is automatically alerted to respond. If you share results with a linked counselor, an item is placed on their MindSense dashboard for crisis answers, positive questionnaire screens and High AI estimates, and they may not see it for some time. If you turn sharing off, no new items are placed and unseen items are withdrawn. If you are in danger, call 1122 now." }
 ```
@@ -129,5 +132,5 @@ The escalation policy text is shown at consent time, in Privacy Settings and in 
 | Method | Path | Success | Errors |
 |---|---|---|---|
 | GET | `/admin/users?role=&status=&search=` | `200 { users: [ { id, fullName, email, role, status, licenseNo?, institution?, createdAt } ] }` | none |
-| PATCH | `/admin/users/{id}` | `{ action: "APPROVE"\|"REJECT"\|"ACTIVATE"\|"DEACTIVATE" }` gives `200`. APPROVE creates `inviteCode`. **Deactivating a counselor** sets their `AWAITING_COUNSELOR` notifications to `UNDELIVERABLE` (reason `COUNSELOR_UNAVAILABLE`). | 409 `CANNOT_DEACTIVATE_SELF` |
+| PATCH | `/admin/users/{id}` | `{ action: "APPROVE"\|"REJECT"\|"ACTIVATE"\|"DEACTIVATE" }` gives `200`. APPROVE creates `inviteCode`. **Deactivating a counselor** sets their `AWAITING_COUNSELOR` notifications to `UNDELIVERABLE` (reason `COUNSELOR_UNAVAILABLE`). | 404 `USER_NOT_FOUND`, 409 `CANNOT_DEACTIVATE_SELF`, 409 `INVALID_STATUS_CHANGE` (D-48 transition rules) |
 | any | `/results/*`, `/counselor/*` | not available | 403 `ACCESS_DENIED` |

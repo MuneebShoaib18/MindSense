@@ -8,7 +8,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Text, func
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, Text, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -32,6 +32,8 @@ class User(Base):
     license_no: Mapped[str | None] = mapped_column(Text)  # counselors only
     institution: Mapped[str | None] = mapped_column(Text)  # counselors only
     invite_code: Mapped[str | None] = mapped_column(Text, unique=True)  # created on approval
+    # Raised on logout (and deactivation); tokens carrying an older value are rejected (D-48).
+    token_version: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
     created_at: Mapped[datetime] = created_at_col()
 
 

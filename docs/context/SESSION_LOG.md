@@ -64,3 +64,14 @@ Template:
 - Next: run `docker compose up` on a team machine; Phase 2 (accounts, consent, sharing); submit the dataset application; SRDS v2.1 update
 - Blockers: model training blocked until Gate G1; Docker not yet tried on a real host
 
+
+## 2026-12-05 · Phase 2 backend
+- Worked on: accounts, roles, consent and admin (UC-01, UC-02, UC-03, UC-09).
+- Done:
+  - `backend/app/api/`: error format, auth guards, schemas; routes `auth` (register, login, logout, me), `privacy` (consent, link, sharing, delete account), `admin` (list, approve, reject, activate, deactivate).
+  - `app/core/tokens.py` (JWT); `app/services/notifications.py` (D-44 withdraw and revoke, UNDELIVERABLE on counselor deactivation or deletion).
+  - Migration `0003` adds `users.token_version`; `jwt_secret` Docker secret added to compose and `scripts/make_secrets.sh`.
+  - 37 new tests (77 total) on PostgreSQL 16, including the D-44 notification rules.
+- Decisions: D-48
+- Next: Phase 2 frontend; decide on login rate limiting; then Phase 3
+- Blockers: model training blocked until Gate G1; Docker not yet tried on a real host

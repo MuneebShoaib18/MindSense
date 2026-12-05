@@ -24,14 +24,13 @@ Participant turns sharing on. An **Admin** manages accounts but never sees scree
 
 ## 2. Current status (update this line every session)
 
-> **As of 2026-12-05 (late night):** V1 design is **finalized** in decisions D-27 to D-46 (`docs/context/04_DECISION_LOG.md`);
-> Phase 1 implementation choices are D-47. The current design is in `docs/context/03_ARCHITECTURE_AND_DESIGN.md` and `docs/design/`;
+> **As of 2026-12-05 (Phase 2 backend):** V1 design is **finalized** in decisions D-27 to D-46 (`docs/context/04_DECISION_LOG.md`);
+> implementation choices are D-47 (Phase 1) and D-48 (Phase 2). The current design is in `docs/context/03_ARCHITECTURE_AND_DESIGN.md` and `docs/design/`;
 > these **override SRDS v2** until the SRDS v2.1 update.
-> **Phase 1 is done:** monorepo, Docker Compose (api, worker, beat, redis, db, web, with the D-45 hardening), SQLAlchemy models for the
-> 7 tables, Alembic migrations `0001` (schema) and `0002` (29 seeded items), admin bootstrap, health endpoint, Celery ping and cleanup
-> stub, 40 passing tests, CI. `docker compose up` has not yet been run on a real Docker host.
-> **Model training is blocked** until dataset access is confirmed (Gate G1, D-28).
-> Next step: Phase 2 (accounts, roles, consent, invite codes, sharing toggle).
+> **Phase 1 is done.** **Phase 2 backend is done:** `/api/v1/auth/*` (JWT, logout revokes via `users.token_version`, migration `0003`),
+> `/privacy/*` (consent, invite linking, sharing toggle with the D-44 rules), `DELETE /account`, `/admin/users`; 77 passing tests.
+> `docker compose up` has not yet been run on a real Docker host. **Model training is blocked** until dataset access is confirmed (Gate G1, D-28).
+> Next step: Phase 2 frontend (Login, Sign Up, Dashboard shell, Consent & Privacy, Admin console), then Phase 3.
 
 ## 3. Source of truth and file map
 

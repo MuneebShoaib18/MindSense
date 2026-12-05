@@ -12,6 +12,7 @@ import pytest
 
 TEST_DB = os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://postgres@localhost:5432/mindsense_test")
 os.environ["DATABASE_URL"] = TEST_DB  # must be set before app modules are imported
+os.environ.setdefault("JWT_SECRET", "test-only-signing-key-0123456789abcdef")
 
 from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
@@ -34,6 +35,19 @@ def engine():
     command.upgrade(alembic_config(), "head")
     yield eng
     eng.dispose()
+
+
+@pytest.fixture
+def client(engine):
+    """API test client. API calls commit, so account tables are emptied after each test."""
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    with TestClient(app) as c:
+        yield c
+    with engine.begin() as connection:  # users cascade to consents, sessions, responses, results
+        connection.execute(text("TRUNCATE users CASCADE"))
 
 
 @pytest.fixture

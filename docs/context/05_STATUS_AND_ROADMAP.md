@@ -22,7 +22,7 @@ Status values: `Done` · `In progress` · `Not started` · `Blocked` (give the r
 ## 2. Development: module progress
 | Module | Owner | Status | Done when |
 |---|---|---|---|
-| Mod-IV Backend, DB, Auth | Saad | In progress (Phase 1 done: models, migrations, seed, health, worker plumbing) | All `/api/v1` routes in 03 §6 work with role and sharing checks, Alembic schema for 7 tables, PDF generation, audio deletion job |
+| Mod-IV Backend, DB, Auth | Saad | In progress (Phase 1 done; Phase 2 backend done: auth with JWT and role guards, consent, invite linking, sharing toggle with D-44 rules, admin console API, account deletion) | All `/api/v1` routes in 03 §6 work with role and sharing checks, Alembic schema for 7 tables, PDF generation, audio deletion job |
 | Mod-V Frontend | Muneeb | Placeholder only (Vite + React + TS app that calls the health check) | All 9 screens built and wired to the API; voice recorder with 5 to 120 s limits and typed fallback |
 | Mod-I Text Intelligence | Saad | Not started | Whisper STT (English), crisis lexicon, text sufficiency checker, text models for **Depression and PTSD** with validation metrics, `NLP_MIN_WORDS` set by validation (03 §7.3) |
 | Mod-II Audio Intelligence | Muneeb | Not started | Preprocessing, VAD, quality score Q, eGeMAPS features, audio models for **Depression and PTSD** |
@@ -45,7 +45,7 @@ The order follows the dependencies: the platform first, then the AI, then integr
 - **In parallel:** submit the dataset application(s) (D-28).
 - Copy this memory pack into the repo root.
 
-**Phase 2: Accounts, roles and consent (UC-01, 02, 03, 09)**
+**Phase 2: Accounts, roles and consent (UC-01, 02, 03, 09)** · **Backend done 2026-12-05** (D-48, 77 tests). Frontend screens not started.
 - Register, login and logout with JWT and role guards; counselor PENDING flow; admin approve or reject (creates the invite code); activate or deactivate.
 - Consent, invite-code linking, sharing toggle, account deletion with cascade.
 - Frontend: Login, Sign Up, Dashboard shell, Consent & Privacy, Admin console.

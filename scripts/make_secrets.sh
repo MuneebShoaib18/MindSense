@@ -13,4 +13,9 @@ if [ ! -f secrets/admin_password ]; then
   openssl rand -base64 18 > secrets/admin_password
   echo "Created secrets/admin_password (read it once to log in, then change it)"
 fi
+if [ ! -f secrets/jwt_secret ]; then
+  # Signs login tokens (D-48). Changing it logs everyone out.
+  openssl rand -base64 48 > secrets/jwt_secret
+  echo "Created secrets/jwt_secret"
+fi
 chmod 600 secrets/*

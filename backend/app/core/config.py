@@ -17,6 +17,14 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://mindsense:mindsense@localhost:5432/mindsense"
     redis_url: str = "redis://localhost:6379/0"
 
+    # Authentication (D-48). The signing key comes from a Docker secret file, or JWT_SECRET in tests.
+    jwt_secret: str | None = None
+    jwt_secret_file: str = "/run/secrets/jwt_secret"
+    jwt_expiry_minutes: int = 60
+
+    # Consent (UC-03). Participants must accept this exact version; raise it when the policy wording changes.
+    consent_policy_version: str = "1.0"
+
     # Questionnaire settings (D-39, D-41)
     phq8_positive_cutoff: int = 10  # fixed by D-39
     gad7_positive_cutoff: int = 10  # fixed by D-32
@@ -36,6 +44,13 @@ class Settings(BaseSettings):
     not_monitored_text: str = (
         "MindSense is not monitored in real time. No counselor or emergency team is "
         "automatically alerted to respond. If you are in danger, call 1122 now."
+    )
+    escalation_policy_text: str = (
+        "MindSense is not monitored in real time and is not an emergency service. No counselor or emergency "
+        "team is automatically alerted to respond. If you share results with a linked counselor, an item is "
+        "placed on their MindSense dashboard for crisis answers, positive questionnaire screens and High AI "
+        "estimates, and they may not see it for some time. If you turn sharing off, no new items are placed "
+        "and unseen items are withdrawn. If you are in danger, call 1122 now."
     )
 
 

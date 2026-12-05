@@ -1,16 +1,22 @@
 """FastAPI application entry point.
 
-Phase 1 exposes only a health check. Feature routers (auth, privacy, check-ins, results,
-counselor, admin) are added under /api/v1 in later phases, following docs/design/api_contract_v1.md.
+Routers live under /api/v1 and follow docs/design/api_contract_v1.md. Phase 2 adds auth,
+privacy (consent, linking, sharing, account deletion) and admin. Check-ins, results and the
+counselor routes follow in later phases.
 """
 
 from fastapi import Depends, FastAPI
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.api.errors import install_error_handlers
+from app.api.routes import admin, auth, privacy
 from app.core.db import get_db
 
-app = FastAPI(title="MindSense API", version="0.1.0")
+app = FastAPI(title="MindSense API", version="0.2.0")
+install_error_handlers(app)
+for r in (auth.router, privacy.router, admin.router):
+    app.include_router(r, prefix="/api/v1")
 
 
 @app.get("/api/v1/health")
