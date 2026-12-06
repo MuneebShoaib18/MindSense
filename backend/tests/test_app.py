@@ -38,3 +38,19 @@ def test_safety_texts_d46():
     assert "No counselor or emergency team is automatically alerted" in s.not_monitored_text
     assert "1122" in s.not_monitored_text
     assert "not a medical diagnosis" in s.disclaimer_text
+
+
+def test_jwt_key_falls_back_to_random_when_missing_or_short(monkeypatch, tmp_path):
+    from app.core import tokens
+
+    key_file = tmp_path / "jwt_secret"
+    key_file.write_text("﻿" + "k" * 40 + "\r\n", encoding="utf-8")  # Windows BOM and line ending
+    for secret, expect in [(None, "k" * 40), ("short", None), (None, None)]:
+        if expect is None and secret is None:
+            key_file.unlink()
+        monkeypatch.setattr(get_settings(), "jwt_secret", secret)
+        monkeypatch.setattr(get_settings(), "jwt_secret_file", str(key_file))
+        tokens._secret.cache_clear()
+        key = tokens._secret()
+        assert key == expect if expect else len(key) >= 32
+    tokens._secret.cache_clear()

@@ -345,7 +345,7 @@ The project owner approved in-app-only notifications (no email or SMS in V1) and
 
 
 **D-48 · 2026-12-05 · Phase 2 backend choices: auth, consent and admin rules** *(Implements UC-01, UC-02, UC-03, UC-09; adds one column, no table)*
-- **Tokens:** signed JWT (HS256, PyJWT), 60 minutes, carrying only the user id, role and `token_version`. The signing key is a Docker secret (`secrets/jwt_secret`) given only to the api service.
+- **Tokens:** signed JWT (HS256, PyJWT), 60 minutes, carrying only the user id, role and `token_version`. The signing key is `JWT_SECRET` in the git-ignored `.env` (32+ characters). If it is unset or too short, the API uses a random key kept only in memory (logins end when the API restarts). *(Changed 2026-12-06: the `jwt_secret` Docker secret was removed because a missing file stopped `docker compose up` on Windows setups.)*
 - **Logout and deactivation revoke tokens at once** through a new column `users.token_version` (migration `0003`). Logout raises it, so it ends the user's sessions on every device. Reason: a real server-side logout without a token table (the model stays at 7 tables). Alternative rejected: a token denylist table.
 - **Every request re-reads the user**, so a deactivated account is refused immediately.
 - **Passwords:** at least 10 characters with a letter and a number (UC-01 "weak password gives a field error"). Login errors are generic; PENDING or DEACTIVATED is revealed only after a correct password. Unknown emails are checked against a dummy hash so timing does not reveal accounts.
