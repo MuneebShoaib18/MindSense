@@ -365,3 +365,11 @@ The project owner approved in-app-only notifications (no email or SMS in V1) and
 - **Mock-up corrections:** the mock-ups predate D-27 and show an Anxiety AI estimate and "5 to 10 questions". The built screens follow the current design (AI estimates for Depression and PTSD only; 7 prompts plus PHQ-8, GAD-7 and PC-PTSD-5). Consent text names both, shows the escalation policy (D-43), and states that answers are never sent to outside AI services.
 - **Destructive actions confirm first:** withdrawing consent, linking a different counselor, admin Reject and Deactivate (browser confirm); account deletion requires typing DELETE.
 - Participant dashboard and counselor dashboard are **shells**: "Start check-in" is disabled until Phase 3; results, notifications and cases are empty states until later phases.
+
+**D-50 · 2026-12-06 · Warm visual design for the frontend** *(Changes the "blue for main actions" style note in 02 §4; no behaviour change)*
+- Requested by the team: a calm, warm look inspired by a reference wellness site, without copying it.
+- **Palette:** terracotta accent `#a46a47` for main actions, cream background `#f8f1ec`, sand `#efe3da`, dark-brown feature panels `#2b211d`. All values are CSS variables in `frontend/src/styles.css`.
+- **Type:** Libre Baskerville for headings (with italic emphasis words), Nunito Sans for text. Both are **bundled with the app** (`@fontsource`), so no request goes to an outside font server.
+- **Patterns:** "• —— LABEL" section markers, a split Login and Sign Up layout with a dark panel explaining what MindSense is and is not, and a top strip showing the helplines and the disclaimer on every screen.
+- **Unchanged on purpose:** the status colours keep their meaning (green for Low or Active, amber for Moderate, red for High or alerts, grey for Inconclusive or Deactivated), and all safety wording still comes only from `safetyText.ts`.
+- MindSense has its own logo mark (a sprout in a circle) and its own text and imagery; nothing is taken from the reference site.

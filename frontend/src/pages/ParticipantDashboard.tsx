@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, type Consent } from "../api";
 import { useAuth } from "../auth";
+import Eyebrow from "../components/Eyebrow";
 import SupportNotice from "../components/SupportNotice";
 
 function greeting() {
@@ -20,8 +21,9 @@ export default function ParticipantDashboard() {
 
   return (
     <main className="main">
+      <Eyebrow>Your dashboard</Eyebrow>
       <h1>
-        {greeting()}, {me?.fullName.split(" ")[0]}
+        {greeting()}, <em>{me?.fullName.split(" ")[0]}</em>
       </h1>
       <div className="sub">Here is a summary of your recent check-ins.</div>
       <SupportNotice />
@@ -35,15 +37,18 @@ export default function ParticipantDashboard() {
           <div className="label">Latest Result</div>
           <div className="empty">No check-ins yet. Your questionnaire scores and preliminary AI estimates will appear here, in separate sections.</div>
         </div>
-        <div className="card">
-          <div className="label">New Check-in</div>
-          <div style={{ fontSize: 15, marginBottom: 14, lineHeight: 1.45 }}>
+        <div className="panel on-dark">
+          <Eyebrow>New check-in</Eyebrow>
+          <h2>
+            How are you <em>feeling</em> today?
+          </h2>
+          <div style={{ fontSize: 15, marginBottom: 18, lineHeight: 1.55 }}>
             Answer 7 short wellbeing prompts by voice or by typing, then the PHQ-8, GAD-7 and PC-PTSD-5 questionnaires.
           </div>
           <button className="btn p" style={{ width: "100%" }} disabled title="Check-ins arrive in the next release">
             Start check-in
           </button>
-          <div className="muted" style={{ marginTop: 8 }}>
+          <div className="muted" style={{ marginTop: 10 }}>
             Check-ins are not available yet.
           </div>
         </div>

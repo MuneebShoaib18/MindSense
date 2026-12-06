@@ -2,8 +2,9 @@ import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ApiError } from "../api";
 import { homeFor, useAuth } from "../auth";
+import AuthSide from "../components/AuthSide";
+import Eyebrow from "../components/Eyebrow";
 import PublicNav from "../components/PublicNav";
-import { SAFETY_TEXT } from "../safetyText";
 
 // UC-02: log in with email and password.
 export default function Login() {
@@ -32,10 +33,13 @@ export default function Login() {
   return (
     <>
       <PublicNav prompt="New to MindSense?" to="/signup" action="Create account" />
-      <div className="wrap">
+      <div className="auth">
+        <AuthSide />
+        <div className="auth-form">
         <form className="form narrow" onSubmit={submit} noValidate>
+          <Eyebrow>Welcome back</Eyebrow>
           <h1>Log in</h1>
-          <div className="sub">Welcome back. Enter your email and password.</div>
+          <div className="sub">Enter your email and password to continue.</div>
           {notice && <div className="alert ok">{notice}</div>}
           {error && (
             <div className="alert e" role="alert">
@@ -63,10 +67,8 @@ export default function Login() {
           <p className="muted" style={{ marginTop: 18 }}>
             Don't have an account? <Link to="/signup">Sign up</Link>
           </p>
-          <p className="muted" style={{ marginTop: 18, lineHeight: 1.5 }}>
-            {SAFETY_TEXT.disclaimer}
-          </p>
         </form>
+        </div>
       </div>
     </>
   );

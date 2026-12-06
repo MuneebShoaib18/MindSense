@@ -172,7 +172,7 @@ Key exception flows to implement:
 
 Visual style:
 - top navigation (Dashboard, Check-in, History, Privacy);
-- white and light-grey base, with blue for main actions;
+- warm cream base, with terracotta for main actions and dark-brown feature panels (D-50);
 - status colours: green for Low or Active, amber for Moderate, red for High or alerts, grey for Inconclusive or Deactivated.
 
 The HTML mock-ups for screens 1 to 4 and 9 were generated during documentation and can be used as layout references.

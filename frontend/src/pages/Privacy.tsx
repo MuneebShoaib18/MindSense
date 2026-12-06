@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { api, ApiError, type Consent } from "../api";
 import { useAuth } from "../auth";
+import Eyebrow from "../components/Eyebrow";
 import Toggle from "../components/Toggle";
 
 // Consent & Privacy Settings (screen 4; UC-03). Every change is saved on the server at once.
@@ -80,7 +81,10 @@ export default function Privacy() {
 
   return (
     <main className="main">
-      <h1>Consent & Privacy Settings</h1>
+      <Eyebrow>Privacy</Eyebrow>
+      <h1>
+        Consent & <em>privacy</em> settings
+      </h1>
       <div className="sub">You decide who can see your screening results. Changes apply right away.</div>
       {welcome && !c.isGranted && (
         <div className="alert ok">Welcome to MindSense. Please read the screening notice below and give your consent to start.</div>
@@ -93,7 +97,7 @@ export default function Privacy() {
       <div className="grid cols">
         <section className="card">
           <div className="label">Consent</div>
-          <div style={{ fontSize: 14, lineHeight: 1.55, marginBottom: 12, color: "#374151" }}>
+          <div style={{ fontSize: 14, lineHeight: 1.55, marginBottom: 12, color: "var(--body)" }}>
             MindSense uses your answers to give a <b>preliminary screening</b>. Validated questionnaires (PHQ-8, GAD-7 and PC-PTSD-5) are
             scored separately from AI estimates, which cover Depression and PTSD only. It is not a medical diagnosis. Your voice recordings
             are encrypted and deleted within 24 hours. All analysis runs on the MindSense server; your answers are never sent to outside AI
@@ -128,7 +132,7 @@ export default function Privacy() {
             {!c.isGranted && <div className="muted" style={{ marginTop: 6 }}>Give consent first to link a counselor.</div>}
           </form>
           {c.counselor ? (
-            <div className="row" style={{ border: "1px solid #eef0f3", borderRadius: 8, padding: 12, marginBottom: 12 }}>
+            <div className="row" style={{ border: "1px solid var(--line)", borderRadius: 8, padding: 12, marginBottom: 12 }}>
               <span style={{ fontSize: 14 }}>
                 <b>{c.counselor.name}</b>
                 <br />
@@ -164,11 +168,11 @@ export default function Privacy() {
           ))}
         </section>
 
-        <section className="card" style={{ borderColor: "#f6caca" }}>
-          <div className="label" style={{ color: "#b91c1c" }}>
+        <section className="card" style={{ borderColor: "#f0c3ba" }}>
+          <div className="label" style={{ color: "#a3301f" }}>
             Delete Account
           </div>
-          <div style={{ fontSize: 14, lineHeight: 1.5, marginBottom: 12, color: "#374151" }}>
+          <div style={{ fontSize: 14, lineHeight: 1.5, marginBottom: 12, color: "var(--body)" }}>
             Permanently delete your account, check-ins, results and notes. This cannot be undone.
           </div>
           <div className="f">

@@ -2,6 +2,8 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, ApiError } from "../api";
 import { useAuth } from "../auth";
+import AuthSide from "../components/AuthSide";
+import Eyebrow from "../components/Eyebrow";
 import PublicNav from "../components/PublicNav";
 
 type RegRole = "PARTICIPANT" | "COUNSELOR";
@@ -19,8 +21,8 @@ function strength(pw: string): { pct: number; color: string; label: string } {
   if (pw.length >= 14) s++;
   if (/[A-Za-z]/.test(pw) && /\d/.test(pw)) s++;
   if (/[^A-Za-z0-9]/.test(pw) || (/[a-z]/.test(pw) && /[A-Z]/.test(pw))) s++;
-  if (passwordProblem(pw)) return { pct: Math.min(s, 1) * 25, color: "#dc2626", label: "Too weak" };
-  return s >= 4 ? { pct: 100, color: "#16a34a", label: "Strong password" } : { pct: 65, color: "#d97706", label: "Fair password" };
+  if (passwordProblem(pw)) return { pct: Math.min(s, 1) * 25, color: "#c0392b", label: "Too weak" };
+  return s >= 4 ? { pct: 100, color: "#2f7a45", label: "Strong password" } : { pct: 65, color: "#d38b1f", label: "Fair password" };
 }
 
 // UC-01: create an account (SFR-001). Counselors wait for admin approval.
@@ -113,8 +115,11 @@ export default function Signup() {
   return (
     <>
       <PublicNav prompt="Already have an account?" to="/login" action="Log in" />
-      <div className="wrap">
+      <div className="auth">
+        <AuthSide />
+        <div className="auth-form">
         <form className="form" onSubmit={submit} noValidate>
+          <Eyebrow>Get started</Eyebrow>
           <h1>Create your account</h1>
           <div className="sub">Choose your role. Participant accounts are active right away.</div>
           <div className="tabs" role="tablist">
@@ -158,6 +163,7 @@ export default function Signup() {
             {busy ? "Creating account..." : "Create account"}
           </button>
         </form>
+        </div>
       </div>
     </>
   );

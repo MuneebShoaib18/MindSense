@@ -1,6 +1,8 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import { SAFETY_TEXT } from "../safetyText";
+import Logo from "./Logo";
+import TopStrip from "./TopStrip";
 
 const NAV = {
   PARTICIPANT: [
@@ -33,11 +35,10 @@ export default function Layout() {
 
   return (
     <>
+      <TopStrip />
       <nav className="nav">
-        <NavLink to="/" className="logo">
-          <i />
-          MindSense
-        </NavLink>
+        <div className="in">
+        <Logo />
         <div className="links">
           {NAV[me.role].map((l) => (
             <NavLink key={l.to} to={l.to} className={({ isActive }) => (isActive ? "on" : "")}>
@@ -53,6 +54,7 @@ export default function Layout() {
           <button className="btn sm" onClick={onLogout}>
             Log out
           </button>
+        </div>
         </div>
       </nav>
       <Outlet />

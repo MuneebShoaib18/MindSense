@@ -85,3 +85,8 @@ Template:
 - Decisions: D-49; resolved Q13
 - Next: Phase 3 (check-in capture)
 - Blockers: model training blocked until Gate G1; Docker not yet tried on a real host
+
+## 2026-12-06 · Fixes and visual redesign
+- Done: the frontend dev proxy now defaults to localhost:8000; the JWT key works with no setup (Docker secret removed, BOM-tolerant, random in-memory fallback; D-48 updated); warm visual redesign of all Phase 2 screens (D-50), checked end to end in Chromium.
+- Decisions: D-50
+- Next: Phase 3 (check-in capture)

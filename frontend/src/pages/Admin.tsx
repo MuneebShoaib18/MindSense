@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError, type AdminUser } from "../api";
 import { useAuth } from "../auth";
+import Eyebrow from "../components/Eyebrow";
 
 type Action = "APPROVE" | "REJECT" | "ACTIVATE" | "DEACTIVATE";
 
@@ -62,7 +63,10 @@ export default function Admin() {
 
   return (
     <main className="main">
-      <h1>User Management</h1>
+      <Eyebrow>Administration</Eyebrow>
+      <h1>
+        User <em>management</em>
+      </h1>
       <div className="sub">Verify counselor accounts and manage user status. Screening answers, results and notes are not visible to admins.</div>
       {msg && (
         <div className={`alert ${msg.kind}`} role={msg.kind === "e" ? "alert" : "status"}>
