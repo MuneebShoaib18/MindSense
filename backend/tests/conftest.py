@@ -14,6 +14,17 @@ TEST_DB = os.environ.get("TEST_DATABASE_URL", "postgresql+psycopg://postgres@loc
 os.environ["DATABASE_URL"] = TEST_DB  # must be set before app modules are imported
 os.environ.setdefault("JWT_SECRET", "test-only-signing-key-0123456789abcdef")
 
+# Audio: a throwaway KEK and store, so encryption runs for real in tests (D-42, D-45).
+import base64  # noqa: E402
+import tempfile  # noqa: E402
+
+_AUDIO = tempfile.mkdtemp(prefix="mindsense-audio-")
+with open(os.path.join(_AUDIO, "kek"), "w") as _f:
+    _f.write(base64.b64encode(os.urandom(32)).decode())
+os.environ["AUDIO_KEK_FILE"] = os.path.join(_AUDIO, "kek")
+os.environ["AUDIO_STORE_DIR"] = os.path.join(_AUDIO, "store")
+os.environ["AUDIO_KEYS_DIR"] = os.path.join(_AUDIO, "keys")
+
 from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
 from sqlalchemy import create_engine, text  # noqa: E402
@@ -33,6 +44,9 @@ def engine():
     with eng.begin() as conn:
         conn.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public;"))
     command.upgrade(alembic_config(), "head")
+    from app.worker.celery_app import celery_app
+
+    celery_app.conf.task_always_eager = True  # submit runs the screening job inline in tests
     yield eng
     eng.dispose()
 

@@ -90,3 +90,15 @@ Template:
 - Done: the frontend dev proxy now defaults to localhost:8000; the JWT key works with no setup (Docker secret removed, BOM-tolerant, random in-memory fallback; D-48 updated); warm visual redesign of all Phase 2 screens (D-50), checked end to end in Chromium.
 - Decisions: D-50
 - Next: Phase 3 (check-in capture)
+
+## 2026-12-06 · Phase 3: check-in capture
+- Worked on: UC-04, UC-11 and a basic UC-05 report.
+- Done:
+  - Backend: `services/scoring.py`, `crisis.py`, `audio_crypto.py`, `audio_erasure.py`, `notifications.decide`; routes `checkins` and `results`; `worker/dispatch.py`; real `screening.screen_session` and `cleanup.delete_expired_audio`; account deletion erases audio; migration `0004`.
+  - Dockerfile reads dependencies from `pyproject.toml` (fixes the missing `pyjwt` in Docker).
+  - Frontend: check-in flow (mode choice, wellbeing with voice recorder or typing, questionnaires with skip, PC-PTSD-5 exposure gate, safety question, review), crisis panel, Analyzing screen with polling, report page.
+  - 65 new tests (143 total), including audio erasure verification; full voice check-in run in Chromium with a fake microphone and a real worker.
+  - Opened PR MuneebShoaib18/MindSense#1 for Phase 2.
+- Decisions: D-51
+- Next: crisis lexicon review (Q7); counselor dashboard and notifications; history, trends and PDF; dataset application
+- Blockers: model training blocked until Gate G1

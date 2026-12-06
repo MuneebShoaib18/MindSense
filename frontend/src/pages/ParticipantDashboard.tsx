@@ -45,11 +45,11 @@ export default function ParticipantDashboard() {
           <div style={{ fontSize: 15, marginBottom: 18, lineHeight: 1.55 }}>
             Answer 7 short wellbeing prompts by voice or by typing, then the PHQ-8, GAD-7 and PC-PTSD-5 questionnaires.
           </div>
-          <button className="btn p" style={{ width: "100%" }} disabled title="Check-ins arrive in the next release">
+          <Link className="btn p" style={{ width: "100%" }} to="/checkin">
             Start check-in
-          </button>
+          </Link>
           <div className="muted" style={{ marginTop: 10 }}>
-            Check-ins are not available yet.
+            About 10 minutes. Voice or typing.
           </div>
         </div>
         <div className="card">

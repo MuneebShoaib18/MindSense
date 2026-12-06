@@ -44,11 +44,12 @@ The escalation policy text is shown at consent time, in Privacy Settings and in 
 
 | Method | Path | Body | Success | Errors |
 |---|---|---|---|---|
-| POST | `/checkins` | `{ inputMode: "VOICE"\|"TEXT" }` | `201 { sessionId, status: "IN_PROGRESS", sections }` | 403 `CONSENT_REQUIRED` |
+| POST | `/checkins` | `{ inputMode: "VOICE"\|"TEXT" }` | `201 { sessionId, status: "IN_PROGRESS", sections }` (each section: `instrument, stem, skippable, options[], attribution, items[]`) | 403 `CONSENT_REQUIRED` |
+| GET | `/checkins/{id}` | none | `200 { sessionId, status, inputMode, skipped, answers, texts, audio, sections }` (own sessions only; D-51) | 404 |
 | PUT | `/checkins/{id}/answers` | `{ answers: [ { itemCode, value } ] }` (batch upsert) | `200 { saved, crisis }` | 409 `SESSION_LOCKED`, 422 `INVALID_VALUE` |
 | PUT | `/checkins/{id}/sections/{instrument}/skip` | `{ skipped: true\|false }` (PHQ8, GAD7, PCPTSD5, SAFETY) | `200` | 422 `NOT_SKIPPABLE` (WELLBEING) |
 | PUT | `/checkins/{id}/texts/{itemCode}` | `{ text }` (wellbeing only, at most 400 words) | `200 { saved, crisis }` | 422 `TEXT_TOO_LONG` |
-| POST | `/checkins/{id}/audio/{itemCode}` | multipart `file` (audio/webm or audio/wav). Encrypted while streaming in, with a new per-file key kept only in the RAM keystore (D-45); plaintext is never written to persistent disk. | `201 { saved, durationS }` | 422 `AUDIO_TOO_SHORT` (<5 s), `AUDIO_TOO_LONG` (>120 s), `AUDIO_TOO_LARGE` (>10 MB), `AUDIO_BAD_TYPE` |
+| POST | `/checkins/{id}/audio/{itemCode}` | multipart `file` (audio/webm or audio/wav) and `durationS` (required for WebM; WAV length is read from the header, D-51). Voice mode only (409 `NOT_VOICE_MODE`); 503 `STORAGE_ERROR` if the audio store is unavailable. Encrypted while streaming in, with a new per-file key kept only in the RAM keystore (D-45); plaintext is never written to persistent disk. | `201 { saved, durationS }` | 422 `AUDIO_TOO_SHORT` (<5 s), `AUDIO_TOO_LONG` (>120 s), `AUDIO_TOO_LARGE` (>10 MB), `AUDIO_BAD_TYPE` |
 | DELETE | `/checkins/{id}/audio/{itemCode}` | none | `204` (re-record; old key destroyed, file deleted) | none |
 | PATCH | `/checkins/{id}/submit` | none | **`202 { sessionId, status: "SUBMITTED", warnings }`** | 422 `INCOMPLETE_CHECKIN` (`missing`: wellbeing frequency answers only), 409 `ALREADY_SUBMITTED` |
 | GET | `/checkins/{id}/status` | none | `200 { status, resultId?, errorCode?, attempts }` | none |
@@ -99,7 +100,7 @@ The escalation policy text is shown at consent time, in Privacy Settings and in 
   "ml": {
     "label": "AI analysis of your words and voice (preliminary estimate)",
     "depression": { "level": "MODERATE", "confidence": "HIGH", "factors": [ {"rank": 1, "modality": "TEXT", "label": "..."} ] },
-    "ptsd":       { "level": "INCONCLUSIVE", "reason": "INSUFFICIENT_TEXT", "confidence": null, "factors": [] },
+    "ptsd":       { "level": "INCONCLUSIVE", "reason": "INSUFFICIENT_TEXT | LOW_CONFIDENCE | MODEL_UNAVAILABLE", "confidence": null, "factors": [] },
     "anxietyNote": "Anxiety is assessed with the GAD-7 questionnaire only in this version.",
     "textSource": "TRANSCRIPT", "audioUsed": true, "modelVersion": "..."
   },

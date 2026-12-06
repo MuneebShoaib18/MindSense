@@ -27,9 +27,9 @@ Status values: `Done` · `In progress` · `Not started` · `Blocked` (give the r
 | Mod-I Text Intelligence | Saad | Not started | Whisper STT (English), crisis lexicon, text sufficiency checker, text models for **Depression and PTSD** with validation metrics, `NLP_MIN_WORDS` set by validation (03 §7.3) |
 | Mod-II Audio Intelligence | Muneeb | Not started | Preprocessing, VAD, quality score Q, eGeMAPS features, audio models for **Depression and PTSD** |
 | Mod-III Fusion | Joint | Not started | Weighted fusion, text-only fallback, Platt calibrators for Depression and PTSD; confidence, levels and the Inconclusive rules (03 §7) |
-| QuestionnaireScorer (Mod-IV) | Saad | Not started | Independent SCORED, SKIPPED or INCOMPLETE handling; totals, categories and separate positive flags; configurable PC-PTSD-5 cut-off; safety status; unit tests on every boundary value (03 §6) |
-| NotificationService (Mod-IV) | Saad | Not started | Consent-gated decision, status changes (SEEN, REVIEWED, WITHDRAWN, UNDELIVERABLE), counselor notifications endpoint; tests proving no notification without sharing (03 §8.2) |
-| AudioCrypto and cleanup (Mod-IV) | Saad | Not started | Per-file envelope encryption, tmpfs-only plaintext, hourly cryptographic erasure, backup exclusion (03 §8.3) |
+| QuestionnaireScorer (Mod-IV) | Saad | Done (D-51; boundary tests) | Independent SCORED, SKIPPED or INCOMPLETE handling; totals, categories and separate positive flags; configurable PC-PTSD-5 cut-off; safety status; unit tests on every boundary value (03 §6) |
+| NotificationService (Mod-IV) | Saad | In progress (decide and D-44 status changes done; counselor notifications endpoint in a later phase) | Consent-gated decision, status changes (SEEN, REVIEWED, WITHDRAWN, UNDELIVERABLE), counselor notifications endpoint; tests proving no notification without sharing (03 §8.2) |
+| AudioCrypto and cleanup (Mod-IV) | Saad | Done (D-51; erasure verification tests; read-only container test still to run on a Docker host) | Per-file envelope encryption, tmpfs-only plaintext, hourly cryptographic erasure, backup exclusion (03 §8.3) |
 | Mod-VI Explainability and Trends | Joint | Not started | Top 3 SHAP phrases per condition, moving average, notable-change flag |
 | Testing and evaluation | Joint | Not started | Unit and integration tests, model metrics report, SUS ≥ 70 study, performance tests |
 | Deployment | Joint | Not started | Docker Compose stack runs on the target server with HTTPS |
@@ -50,7 +50,7 @@ The order follows the dependencies: the platform first, then the AI, then integr
 - Consent, invite-code linking, sharing toggle, account deletion with cascade.
 - Frontend: Login, Sign Up, Dashboard shell, Consent & Privacy, Admin console.
 
-**Phase 3: Check-in capture (UC-04, 11)**
+**Phase 3: Check-in capture (UC-04, 11)** · **Done 2026-12-06** (D-51; 143 tests; end to end with a real Celery worker). Still open: the crisis lexicon review (Q7) and the Docker-host checks (read-only filesystem, restart loses keys).
 - Session lifecycle (state machine in 03 §9); frequency answers; optional typed answers; questionnaire sections and safety question; audio upload with validation (type, 5 to 120 s, 10 MB or less); encrypted audio store; hourly 24 h deletion job.
 - Submit returns 202 and enqueues the job; status polling endpoint (D-30).
 - Frontend: check-in screens, questionnaire forms, crisis panel, and the "Analyzing..." status screen (`frontend_result_states.md` §1 and §2).

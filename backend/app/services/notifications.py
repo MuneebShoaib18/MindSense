@@ -1,17 +1,18 @@
 """Counselor-notification state changes caused by account and privacy actions (D-43, D-44).
 
-Phase 2 only needs the rules that *change existing* notifications; creating notifications
-belongs to the screening pipeline (Phase 3). Every function here only updates rows; callers commit.
+`decide` is used once per result by the screening job; the other functions apply the D-44 rules
+when privacy settings or accounts change. Nothing here commits; callers do.
 """
 
 import uuid
+from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from app.models import CheckInSession, ScreeningResult
-from app.models.enums import NotificationReason, NotificationStatus
+from app.models import CheckInSession, Consent, ScreeningResult, User
+from app.models.enums import AccountStatus, AlertReason, AlertStatus, NotificationReason, NotificationStatus
 
 _SEEN_STATES = (NotificationStatus.SEEN, NotificationStatus.REVIEWED)
 
@@ -63,3 +64,31 @@ def mark_undeliverable_for_counselor(db: Session, counselor_id: uuid.UUID) -> No
         )
         .execution_options(synchronize_session=False)
     )
+
+
+# ---- Creating a notification: done once, by the screening job (D-43) ----
+
+CRISIS_REASONS = (AlertReason.SAFETY_QUESTION_YES, AlertReason.CRISIS_LANGUAGE)
+
+
+@dataclass(frozen=True)
+class NotificationDecision:
+    status: str
+    reason: str | None = None
+    counselor_id: uuid.UUID | None = None
+    alert_status: str = AlertStatus.NONE
+
+
+def decide(db: Session, participant_id: uuid.UUID, alert_reasons: list[str]) -> NotificationDecision:
+    """NotificationService.decide (03 §8.2). There is no path that skips the sharing check."""
+    if not alert_reasons:
+        return NotificationDecision(NotificationStatus.NOT_REQUIRED)
+    consent = db.scalar(select(Consent).where(Consent.participant_id == participant_id))
+    if consent is None or not consent.is_granted or not consent.sharing_enabled:
+        return NotificationDecision(NotificationStatus.NOT_SENT, NotificationReason.SHARING_OFF)
+    if consent.counselor_id is None:
+        return NotificationDecision(NotificationStatus.NOT_SENT, NotificationReason.NO_COUNSELOR_LINKED)
+    counselor = db.get(User, consent.counselor_id)
+    if counselor is None or counselor.status != AccountStatus.ACTIVE:
+        return NotificationDecision(NotificationStatus.NOT_SENT, NotificationReason.COUNSELOR_UNAVAILABLE)
+    return NotificationDecision(NotificationStatus.AWAITING_COUNSELOR, None, consent.counselor_id, AlertStatus.PENDING)

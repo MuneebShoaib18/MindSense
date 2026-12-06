@@ -45,6 +45,14 @@ class Settings(BaseSettings):
         "MindSense is not monitored in real time. No counselor or emergency team is "
         "automatically alerted to respond. If you are in danger, call 1122 now."
     )
+    helplines: list[dict] = [
+        {"name": "Umang Helpline", "phone": "0311-7786264"},  # re-verify before release (Q12)
+        {"name": "Rescue", "phone": "1122"},
+    ]
+    safety_note_text: str = "The safety question is a support prompt, not a risk assessment."
+    pcptsd5_limitation_text: str = (
+        "This cut-off comes from research in other populations and may not apply to everyone."
+    )
     escalation_policy_text: str = (
         "MindSense is not monitored in real time and is not an emergency service. No counselor or emergency "
         "team is automatically alerted to respond. If you share results with a linked counselor, an item is "

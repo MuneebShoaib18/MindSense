@@ -24,13 +24,15 @@ Participant turns sharing on. An **Admin** manages accounts but never sees scree
 
 ## 2. Current status (update this line every session)
 
-> **As of 2026-12-05 (Phase 2 backend):** V1 design is **finalized** in decisions D-27 to D-46 (`docs/context/04_DECISION_LOG.md`);
-> implementation choices are D-47 (Phase 1), D-48 (Phase 2 backend) and D-49 (Phase 2 frontend). The current design is in `docs/context/03_ARCHITECTURE_AND_DESIGN.md` and `docs/design/`;
+> **As of 2026-12-06 (Phase 3):** V1 design is **finalized** in decisions D-27 to D-46 (`docs/context/04_DECISION_LOG.md`);
+> implementation choices are D-47 to D-51. The current design is in `docs/context/03_ARCHITECTURE_AND_DESIGN.md` and `docs/design/`;
 > these **override SRDS v2** until the SRDS v2.1 update.
-> **Phase 1 and Phase 2 are done.** Backend: `/api/v1/auth/*` (JWT, logout revokes via `users.token_version`, migration `0003`),
-> `/privacy/*` (consent, invite linking, sharing toggle with the D-44 rules), `DELETE /account`, `/admin/users`; 77 passing tests. Frontend: Login, Sign Up, Participant Dashboard shell, Consent & Privacy, Counselor Dashboard shell, Admin console (React Router, CSS from the mock-ups), checked end to end in a browser.
-> `docker compose up` has not yet been run on a real Docker host. **Model training is blocked** until dataset access is confirmed (Gate G1, D-28).
-> Next step: Phase 3 (check-in capture, audio encryption, QuestionnaireScorer, NotificationService, submit and status polling).
+> **Phases 1 to 3 are done.** Phase 3 adds the check-in (voice or text; wellbeing prompts, PHQ-8, GAD-7, PC-PTSD-5, safety question),
+> the crisis panel, per-file audio encryption with cryptographic erasure, `screening.screen_session` (scoring, alert reasons,
+> consent-gated notifications), status polling and the participant's report. 143 passing tests; checked end to end with a real worker.
+> AI estimates are INCONCLUSIVE (`MODEL_UNAVAILABLE`) until models exist. **Model training is blocked** until dataset access is confirmed (Gate G1, D-28).
+> The crisis lexicon is provisional (Q7). Phase 2 is in PR MuneebShoaib18/MindSense#1.
+> Next step: Phase 4 work that needs no dataset (history and trends, PDF report, counselor dashboard and notifications), and the dataset application.
 
 ## 3. Source of truth and file map
 

@@ -13,8 +13,10 @@ from app.api.errors import ApiError
 from app.api.schemas import ConsentIn, ConsentOut, CounselorSummary, DeleteAccountIn, LinkIn, SharingIn
 from app.core.config import get_settings
 from app.core.db import get_db
-from app.models import Consent, User
+from app.models import CheckInSession, Consent, User
+from app.models import Response as Answer
 from app.models.enums import AccountStatus, Role
+from app.services.audio_erasure import erase_response_audio
 from app.services.notifications import mark_undeliverable_for_counselor, revoke_counselor_access
 
 router = APIRouter(tags=["privacy"])
@@ -130,7 +132,10 @@ def delete_account(
         mark_undeliverable_for_counselor(db, user.id)
         # Linked participants keep their data; their link is cleared (FK SET NULL) and sharing stops.
         db.execute(update(Consent).where(Consent.counselor_id == user.id).values(sharing_enabled=False))
-    # TODO(Phase 3): destroy this participant's audio keys and files before the rows go (D-42, D-45).
+    # Audio keys are destroyed and files deleted at once, before the rows go (D-42, D-45).
+    session_ids = select(CheckInSession.id).where(CheckInSession.participant_id == user.id)
+    for row in db.scalars(select(Answer).where(Answer.session_id.in_(session_ids), Answer.audio_path.is_not(None))):
+        erase_response_audio(row)
     db.delete(user)  # database cascades remove consent, sessions, responses, results and factors
     db.commit()
     return Response(status_code=204)

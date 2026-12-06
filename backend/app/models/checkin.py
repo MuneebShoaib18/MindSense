@@ -13,7 +13,7 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import REAL, Boolean, DateTime, ForeignKey, Index, Integer, SmallInteger, Text, UniqueConstraint, text
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, created_at_col, uuid_pk
@@ -59,6 +59,8 @@ class CheckInSession(Base):
     task_id: Mapped[str | None] = mapped_column(Text)  # latest Celery task id
     attempts: Mapped[int] = mapped_column(SmallInteger, nullable=False, server_default="0")
     error_code: Mapped[str | None] = mapped_column(Text)
+    # Questionnaires the participant chose to skip as a whole (D-38): PHQ8, GAD7, PCPTSD5, SAFETY.
+    skipped_sections: Mapped[list[str]] = mapped_column(ARRAY(Text), nullable=False, server_default=text("'{}'"))
     created_at: Mapped[datetime] = created_at_col()
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     processing_started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

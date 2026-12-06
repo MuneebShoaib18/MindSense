@@ -10,8 +10,10 @@ WORKDIR /app
 
 # Install dependencies first so Docker can cache this layer between code changes.
 COPY pyproject.toml ./
-RUN pip install --upgrade pip && pip install "fastapi>=0.115" "uvicorn[standard]>=0.30" "sqlalchemy>=2.0" \
-    "alembic>=1.13" "psycopg[binary]>=3.2" "pydantic-settings>=2.4" "celery[redis]>=5.4" "argon2-cffi>=23.1"
+# The dependency list is read from pyproject.toml, so it can never drift from local installs.
+RUN pip install --upgrade pip \
+    && python -c "import tomllib; print('\n'.join(tomllib.load(open('pyproject.toml','rb'))['project']['dependencies']))" > /tmp/requirements.txt \
+    && pip install -r /tmp/requirements.txt && rm /tmp/requirements.txt
 
 COPY . .
 

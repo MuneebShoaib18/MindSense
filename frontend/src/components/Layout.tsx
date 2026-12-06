@@ -7,6 +7,7 @@ import TopStrip from "./TopStrip";
 const NAV = {
   PARTICIPANT: [
     { to: "/dashboard", label: "Dashboard" },
+    { to: "/checkin", label: "Check-in" },
     { to: "/privacy", label: "Privacy" },
   ],
   COUNSELOR: [{ to: "/counselor", label: "Dashboard" }],
