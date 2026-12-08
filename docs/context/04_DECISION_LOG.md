@@ -343,3 +343,9 @@ The project owner approved in-app-only notifications (no email or SMS in V1) and
 - **Docker Compose enforces D-45**: `read_only` root filesystem for api, worker and beat; `/scratch` tmpfs as `TMPDIR`; `audio_keys` as a tmpfs volume (uid 1000, mode 0700); core dumps off (`ulimits: core: 0`); the KEK as a Docker secret given only to api and worker; Beat gets no audio volumes and no KEK.
 - **Postgres password** stays in the git-ignored `.env` (used by both the db service and `DATABASE_URL`); only the KEK and the admin password are Docker secrets.
 
+
+## D-48: Visual theme "Dusk Garden" for the UI mock-ups (2026-12-08)
+- Decision: Replace the default blue and grey look with a warm theme: paper background (#F5EFE4), deep pine (#1F4B45), apricot (#EE9B5B), plum (#5E3A64), brick (#B8442E) for High. Fraunces (serif) for headings, Inter for body. Pill navigation and buttons, rounded cards. Copy on every screen is cut to the minimum.
+- Reason: The old mock-ups looked generic and had too much text.
+- Alternatives: keep the blue theme; a dark theme (harder to read for long check-ins).
+- Impact: `docs/ui-mockups/html/base.css` holds the tokens for the Phase 4 frontend. The dashboard mock-up now follows D-34 and D-27: AI estimates (Depression, PTSD only) and questionnaire scores sit in separate cards, and anxiety comes only from the GAD-7. Required safety texts (not a diagnosis, not monitored in real time, helplines) are kept.

@@ -64,3 +64,7 @@ Template:
 - Next: run `docker compose up` on a team machine; Phase 2 (accounts, consent, sharing); submit the dataset application; SRDS v2.1 update
 - Blockers: model training blocked until Gate G1; Docker not yet tried on a real host
 
+
+## 2026-12-08
+- Restyled the 5 HTML UI mock-ups with a new theme and much less text (D-48); PNGs regenerated.
+- Fixed the dashboard mock-up: it showed an ML anxiety estimate and mixed sections; now AI estimates and questionnaires are separate.
