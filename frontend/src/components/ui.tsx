@@ -1,5 +1,7 @@
 import { ReactNode } from "react";
+import { useState } from "react";
 import { go, Route } from "../router";
+import { logout } from "../session";
 import { SAFETY_TEXT } from "../safetyText";
 
 export function Logo() {
@@ -23,10 +25,7 @@ export function Nav({ items, active, user }: { items: NavItem[]; active: Route; 
           </a>
         ))}
       </div>
-      <div className="user">
-        <div className="av" style={user.dark ? { background: "var(--ink)" } : undefined}>{user.initials}</div>
-        {user.name}
-      </div>
+      <UserMenu user={user} />
     </div>
   );
 }
@@ -60,6 +59,21 @@ export function SafetyBar() {
           <b key={h.number}>{i ? " · " : ""}{h.name} {h.number}</b>
         ))}
       </span>
+    </div>
+  );
+}
+
+function UserMenu({ user }: { user: { initials: string; name: string; dark?: boolean } }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="user" style={{ position: "relative", cursor: "pointer" }} onClick={() => setOpen(!open)}>
+      <div className="av" style={user.dark ? { background: "var(--ink)" } : undefined}>{user.initials}</div>
+      {user.name} <span style={{ fontSize: 10, opacity: 0.6 }}>▼</span>
+      {open && (
+        <div className="card" style={{ position: "absolute", right: 0, top: 48, padding: 8, minWidth: 160, zIndex: 20, boxShadow: "0 8px 24px rgba(0,0,0,.1)" }}>
+          <button className="btn s" style={{ width: "100%", border: 0 }} onClick={() => { logout(); go("login"); }}>Log out</button>
+        </div>
+      )}
     </div>
   );
 }

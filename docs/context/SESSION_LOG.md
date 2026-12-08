@@ -69,3 +69,4 @@ Template:
 - Restyled the 5 HTML UI mock-ups with a new theme and much less text (D-48); PNGs regenerated.
 - Fixed the dashboard mock-up: it showed an ML anxiety estimate and mixed sections; now AI estimates and questionnaires are separate.
 - Built the D-48 theme into `frontend/`: hash-routed preview screens (login, signup, dashboard, privacy, admin) with sample data in `src/demoData.ts`; safety text still comes from `safetyText.ts`. Not connected to the API yet (Phases 2 and 4).
+- Preview login now shows the user's own name (localStorage preview session, no passwords stored); every button now acts or explains what is coming; added log out, delete confirm, invite-code check, admin role guard.

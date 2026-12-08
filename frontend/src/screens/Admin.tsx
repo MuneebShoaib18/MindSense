@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Badge, Nav } from "../components/ui";
 import { demoPending, demoUsers } from "../demoData";
+import { toast } from "../components/toast";
 
 // Admin sees accounts only, never screening data (hard rule 3).
 export default function Admin() {
@@ -28,8 +29,8 @@ export default function Admin() {
                 <tr key={p.email}>
                   <td><b>{p.name}</b><br /><span className="muted">{p.email}</span></td><td>{p.license}</td><td>{p.org}</td><td>{p.date}</td>
                   <td style={{ textAlign: "right" }}>
-                    <button className="btn g s" onClick={() => setPending(pending.filter((x) => x !== p))}>Approve</button>{" "}
-                    <button className="btn d s" onClick={() => setPending(pending.filter((x) => x !== p))}>Reject</button>
+                    <button className="btn g s" onClick={() => { setPending(pending.filter((x) => x !== p)); toast(`${p.name} approved.`); }}>Approve</button>{" "}
+                    <button className="btn d s" onClick={() => { setPending(pending.filter((x) => x !== p)); toast(`${p.name} rejected.`); }}>Reject</button>
                   </td>
                 </tr>
               ))}

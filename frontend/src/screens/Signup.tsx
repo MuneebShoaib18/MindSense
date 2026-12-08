@@ -1,12 +1,28 @@
 import { FormEvent, useState } from "react";
 import { Logo } from "../components/ui";
 import { go } from "../router";
+import { logout, register } from "../session";
+import { toast } from "../components/toast";
 
 export default function Signup() {
   const [role, setRole] = useState<"Participant" | "Counselor">("Participant");
   const [adult, setAdult] = useState(false);
   const [ack, setAck] = useState(false);
-  const submit = (e: FormEvent) => { e.preventDefault(); if (adult && ack) go(role === "Participant" ? "dashboard" : "login"); };
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !email.includes("@") || password.length < 8) return toast("Add your name, a valid email and a password of 8+ characters.");
+    if (role === "Counselor") {
+      register({ name: name.trim(), email, role });
+      logout();
+      toast("Account created. An admin will verify you before you can log in.");
+      return go("login");
+    }
+    register({ name: name.trim(), email, role });
+    go("dashboard");
+  };
   return (
     <div className="frame">
       <div className="nav"><Logo /><div className="user"><button className="btn s" onClick={() => go("login")}>Log in</button></div></div>
@@ -20,10 +36,10 @@ export default function Signup() {
             ))}
           </div>
           <div className="grid" style={{ gridTemplateColumns: "1fr 1fr", gap: 14 }}>
-            <div className="f"><label>Full name</label><input className="inp" /></div>
-            <div className="f"><label>Email</label><input className="inp" type="email" /></div>
+            <div className="f"><label>Full name</label><input className="inp" value={name} onChange={(e) => setName(e.target.value)} /></div>
+            <div className="f"><label>Email</label><input className="inp" type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
           </div>
-          <div className="f"><label>Password</label><input className="inp" type="password" /></div>
+          <div className="f"><label>Password</label><input className="inp" type="password" value={password} onChange={(e) => setPassword(e.target.value)} /></div>
           {role === "Counselor" && (
             <div className="grid" style={{ gridTemplateColumns: "1fr 1fr", gap: 14 }}>
               <div className="f"><label>License number</label><input className="inp" /></div>

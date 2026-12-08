@@ -1,24 +1,26 @@
 import { useState } from "react";
 import { Badge, Nav, participantNav, SafetyBar, Toggle } from "../components/ui";
-import { demoCounselor, demoLatest, demoUser } from "../demoData";
+import { demoCounselor, demoLatest } from "../demoData";
+import { Session } from "../session";
+import { toast } from "../components/toast";
 import { go } from "../router";
 
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? "Morning" : h < 18 ? "Afternoon" : "Evening"; };
 
-export default function Dashboard() {
+export default function Dashboard({ user }: { user: Session }) {
   const [sharing, setSharing] = useState(true);
   const maxTrend = 24;
   return (
     <div className="frame">
-      <Nav items={participantNav} active="dashboard" user={{ initials: demoUser.initials, name: demoUser.first }} />
+      <Nav items={participantNav} active="dashboard" user={{ initials: user.initials, name: user.first }} />
       <div className="main">
-        <h1>{greeting()}, <em>{demoUser.first}.</em></h1>
+        <h1>{greeting()}, <em>{user.first}.</em></h1>
         <div className="sub">Last check-in · {demoLatest.date}</div>
         <div className="grid" style={{ gridTemplateColumns: "1.25fr 1fr 1fr" }}>
           <div className="card dark" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", minHeight: 250 }}>
             <div className="label">Ready when you are</div>
             <h2 style={{ fontFamily: "var(--serif)", fontWeight: 400, fontSize: 34, lineHeight: 1.1 }}>How are you,<br />really?</h2>
-            <div className="row"><button className="btn p">Start check-in →</button><span style={{ fontSize: 13, opacity: 0.75 }}>~6 min</span></div>
+            <div className="row"><button className="btn p" onClick={() => toast("The check-in flow is coming in a later phase.")}>Start check-in →</button><span style={{ fontSize: 13, opacity: 0.75 }}>~6 min</span></div>
           </div>
           <div className="card">
             <div className="row"><div className="label" style={{ margin: 0 }}>AI estimate</div><Badge kind="b-grey">Preliminary</Badge></div>
@@ -43,7 +45,7 @@ export default function Dashboard() {
         </div>
         <div className="grid" style={{ gridTemplateColumns: "1.6fr 1fr", marginTop: 20 }}>
           <div className="card">
-            <div className="label">PHQ-8 over time</div>
+            <div className="label">PHQ-8 over time <span style={{ textTransform: "none", letterSpacing: 0, fontWeight: 400 }}>· sample data</span></div>
             <div style={{ display: "flex", alignItems: "flex-end", gap: 8, height: 110, marginTop: 20 }}>
               {demoLatest.phq8Trend.map((v, i, arr) => (
                 <i key={i} title={`${v}/24`} style={{ flex: 1, height: `${(v / maxTrend) * 100}%`, borderRadius: "8px 8px 3px 3px", background: i === arr.length - 1 ? "var(--apricot)" : "var(--sage)" }} />
@@ -54,7 +56,7 @@ export default function Dashboard() {
             <div className="label">Sharing</div>
             <div className="row" style={{ marginBottom: 18 }}>
               <span style={{ display: "flex", gap: 10, alignItems: "center" }}><span className="av" style={{ background: "var(--pine-2)" }}>{demoCounselor.initials}</span><b>{demoCounselor.name}</b></span>
-              <Toggle on={sharing} onChange={setSharing} />
+              <Toggle on={sharing} onChange={(v) => { setSharing(v); toast(v ? "Sharing on." : "Sharing off. Your counselor can no longer see results."); }} />
             </div>
             <button className="btn s" onClick={() => go("privacy")}>Manage</button>
           </div>
