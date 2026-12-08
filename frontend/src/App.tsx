@@ -1,25 +1,28 @@
 import { useEffect, useState } from "react";
-import { SAFETY_TEXT } from "./safetyText";
+import { useRoute } from "./router";
+import Login from "./screens/Login";
+import Signup from "./screens/Signup";
+import Dashboard from "./screens/Dashboard";
+import Privacy from "./screens/Privacy";
+import Admin from "./screens/Admin";
 
-// Phase 1 placeholder: proves the browser can reach the API. Real screens arrive in Phase 4 and later.
+// UI preview with sample data (D-48). Screens connect to the API in Phases 2 and 4.
 export default function App() {
-  const [health, setHealth] = useState("checking...");
+  const route = useRoute();
+  const [health, setHealth] = useState("checking API…");
 
   useEffect(() => {
     fetch("/api/v1/health")
       .then((r) => r.json())
-      .then((d) => setHealth(`API ${d.status}, database ${d.database}`))
-      .catch(() => setHealth("API not reachable"));
+      .then((d) => setHealth(`API ${d.status} · DB ${d.database}`))
+      .catch(() => setHealth("API offline · preview data"));
   }, []);
 
+  const Screen = { login: Login, signup: Signup, dashboard: Dashboard, privacy: Privacy, admin: Admin }[route];
   return (
-    <main style={{ fontFamily: "system-ui, sans-serif", maxWidth: 640, margin: "3rem auto", padding: "0 1rem" }}>
-      <h1>MindSense</h1>
-      <p>Development build. {health}</p>
-      <p>{SAFETY_TEXT.disclaimer}</p>
-      <p>
-        <strong>{SAFETY_TEXT.notMonitored}</strong>
-      </p>
-    </main>
+    <>
+      <Screen />
+      <div className="devbar">{health}</div>
+    </>
   );
 }
