@@ -102,3 +102,15 @@ Template:
 - Decisions: D-51
 - Next: crisis lexicon review (Q7); counselor dashboard and notifications; history, trends and PDF; dataset application
 - Blockers: model training blocked until Gate G1
+
+## 2026-12-08 · Phase 4 (pre-G1): speech to text and text preparation
+- Worked on: Mod-I, 03 §7.1 and §7.2
+- Done:
+  - `services/stt.py` (faster-whisper, English, in-memory decoding, segment quality checks), `services/text_prep.py` (cleaning, word count, sufficiency rule).
+  - Screening job transcribes voice answers, runs the crisis lexicon on transcripts and applies the sufficiency rule.
+  - Worker gets a `whisper_models` volume; settings and `.env.example` updated; `av<16` pinned.
+  - `ml/text/prepare_daicwoz.py`, checked on fake data only.
+  - 16 new tests (159 total). The real Whisper model was not run here (model download blocked in this environment); decoding WebM and WAV from memory was checked.
+- Decisions: D-52
+- Next: Phase 5 pre-G1 (audio preprocessing and features) or Phases 7 and 8; dataset application
+- Blockers: model training blocked until Gate G1

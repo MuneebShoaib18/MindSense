@@ -24,7 +24,7 @@ Status values: `Done` · `In progress` · `Not started` · `Blocked` (give the r
 |---|---|---|---|
 | Mod-IV Backend, DB, Auth | Saad | In progress (Phase 1 done; Phase 2 backend done: auth with JWT and role guards, consent, invite linking, sharing toggle with D-44 rules, admin console API, account deletion) | All `/api/v1` routes in 03 §6 work with role and sharing checks, Alembic schema for 7 tables, PDF generation, audio deletion job |
 | Mod-V Frontend | Muneeb | In progress (Phase 2 done: Login, Sign Up, Participant Dashboard shell, Consent & Privacy, Counselor Dashboard shell, Admin console; D-49) | All 9 screens built and wired to the API; voice recorder with 5 to 120 s limits and typed fallback |
-| Mod-I Text Intelligence | Saad | Not started | Whisper STT (English), crisis lexicon, text sufficiency checker, text models for **Depression and PTSD** with validation metrics, `NLP_MIN_WORDS` set by validation (03 §7.3) |
+| Mod-I Text Intelligence | Saad | In progress (D-52: Whisper STT, text cleaning, sufficiency rule with placeholder, crisis check on transcripts, DAIC-WOZ preparation script; models wait for Gate G1) | Whisper STT (English), crisis lexicon, text sufficiency checker, text models for **Depression and PTSD** with validation metrics, `NLP_MIN_WORDS` set by validation (03 §7.3) |
 | Mod-II Audio Intelligence | Muneeb | Not started | Preprocessing, VAD, quality score Q, eGeMAPS features, audio models for **Depression and PTSD** |
 | Mod-III Fusion | Joint | Not started | Weighted fusion, text-only fallback, Platt calibrators for Depression and PTSD; confidence, levels and the Inconclusive rules (03 §7) |
 | QuestionnaireScorer (Mod-IV) | Saad | Done (D-51; boundary tests) | Independent SCORED, SKIPPED or INCOMPLETE handling; totals, categories and separate positive flags; configurable PC-PTSD-5 cut-off; safety status; unit tests on every boundary value (03 §6) |
@@ -60,7 +60,7 @@ The order follows the dependencies: the platform first, then the AI, then integr
 
 **Gate G1: dataset access confirmed (D-28).** Phases 4 to 6 may only train models after this gate is passed.
 
-**Phase 4: Text Intelligence (Mod-I)**
+**Phase 4: Text Intelligence (Mod-I)** · **Pre-G1 part done 2026-12-08** (D-52; 159 tests). Remaining after G1: dataset preparation run, model fine-tuning and evaluation, the NLP_MIN_WORDS experiment.
 - Whisper integration (English); text cleaning; crisis lexicon and tests (these can start before G1). Dataset preparation (DAIC-WOZ only; EATD excluded, D-33); fine-tune and evaluate the Depression and PTSD text models; run the text-length experiment to set `NLP_MIN_WORDS` (after G1).
 
 **Phase 5: Audio Intelligence (Mod-II)**

@@ -20,8 +20,8 @@ COPY . .
 # Run as an unprivileged user (uid 1000), never as root.
 # The audio mount points are created here, owned by that user, so the volumes inherit the ownership.
 RUN useradd --uid 1000 --create-home mindsense \
-    && mkdir -p /data/audio_store /data/audio_keys \
-    && chown -R mindsense:mindsense /data && chmod 700 /data/audio_store /data/audio_keys
+    && mkdir -p /data/audio_store /data/audio_keys /models/whisper \
+    && chown -R mindsense:mindsense /data /models && chmod 700 /data/audio_store /data/audio_keys
 USER mindsense
 
 EXPOSE 8000

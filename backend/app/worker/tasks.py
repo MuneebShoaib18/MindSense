@@ -22,13 +22,13 @@ from app.models.enums import (
     MlLevel,
     SessionErrorCode,
     SessionStatus,
-    TextSource,
 )
-from app.services import audio_crypto
+from app.services import audio_crypto, stt
 from app.services import scoring as sc
 from app.services.audio_erasure import erase_response_audio
 from app.services.crisis import has_crisis_language
 from app.services.notifications import decide
+from app.services.text_prep import check_sufficiency
 from app.worker.celery_app import celery_app
 
 log = logging.getLogger(__name__)
@@ -72,6 +72,20 @@ def _fail(session_id: uuid.UUID, code: SessionErrorCode) -> None:
     log.warning("session %s failed: %s", session_id, code)
 
 
+def transcribe_session(rows) -> None:
+    """Fill transcript_text for each recording not yet transcribed (a retry skips done ones).
+    The decrypted audio exists only in memory for the length of one call. If the model is not
+    available the check-in still completes: the questionnaire scores do not depend on it (D-52)."""
+    for r, _, _ in rows:
+        if not r.audio_path or r.transcript_text is not None:
+            continue
+        try:
+            r.transcript_text = stt.transcribe(audio_crypto.decrypt(r.id, r.audio_path))
+        except stt.SttUnavailable as exc:
+            log.warning("speech to text unavailable: %s", exc)
+            return
+
+
 def build_result(db, s: CheckInSession) -> dict:
     """Steps b to g: everything that goes into the screening_results row."""
     cfg = get_settings()
@@ -95,22 +109,18 @@ def build_result(db, s: CheckInSession) -> dict:
     ptsd = sc.score_pcptsd5(answers, "PCPTSD5" in skipped, cfg.pcptsd5_cutoff)
     safety_response, safety_status = sc.safety(answers if "SAFETY" not in skipped else {})
 
-    # c. Text: typed answers now; transcripts are added when speech-to-text arrives (Mod-I)
+    # c. Mod-I: transcribe voice answers, crisis lexicon on all text, sufficiency rule (03 §8.1 c)
+    if s.input_mode == InputMode.VOICE:
+        transcribe_session(rows)
     typed = [r.answer_text for r, _, _ in rows if r.answer_text]
     transcripts = [r.transcript_text for r, _, _ in rows if r.transcript_text]
     crisis_language = any(has_crisis_language(t) for t in typed + transcripts)
-    source = (
-        TextSource.BOTH
-        if typed and transcripts
-        else TextSource.TYPED
-        if typed
-        else TextSource.TRANSCRIPT
-        if transcripts
-        else TextSource.NONE
-    )
+    suff = check_sufficiency(typed, transcripts, cfg.nlp_min_words)
+    source = suff.source
 
-    # c to f. AI estimates: no validated model yet, so INCONCLUSIVE with an honest reason (D-51)
-    ml_reason = InconclusiveReason.MODEL_UNAVAILABLE if typed or transcripts else InconclusiveReason.INSUFFICIENT_TEXT
+    # c to f. AI estimates: no validated model yet (Gate G1). Too little text is INSUFFICIENT_TEXT;
+    # enough text is MODEL_UNAVAILABLE. Never Low (D-35, D-51).
+    ml_reason = InconclusiveReason.MODEL_UNAVAILABLE if suff.sufficient else InconclusiveReason.INSUFFICIENT_TEXT
 
     # g. Alert reasons (always computed) and the consent-gated notification decision (D-43)
     reasons = []

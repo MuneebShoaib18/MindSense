@@ -30,8 +30,19 @@ class Settings(BaseSettings):
     gad7_positive_cutoff: int = 10  # fixed by D-32
     pcptsd5_cutoff: int = 4  # configurable research cut-off (D-41)
 
-    # ML text sufficiency (D-35). Placeholder until set by validation; never report results before then.
-    nlp_min_words: int | None = None
+    # ML text sufficiency (D-35). PLACEHOLDER (D-52): the real value is set by the text-length
+    # experiment in 03 §7.3 after Gate G1. AI results must not be shown to real participants before then.
+    nlp_min_words: int = 20
+
+    # Speech to text (Mod-I, D-52): self-hosted Whisper, English only, CPU.
+    stt_enabled: bool = True
+    whisper_model: str = "base.en"
+    whisper_model_dir: str = "/models/whisper"
+    whisper_local_files_only: bool = False  # set true on a server with no internet once weights are in place
+    # Segment quality checks (Whisper's own defaults); re-checked during validation (03 §7.1).
+    stt_max_no_speech_prob: float = 0.6
+    stt_min_avg_logprob: float = -1.0
+    stt_max_compression_ratio: float = 2.4
 
     # Audio (D-42, D-45)
     audio_store_dir: str = "/data/audio_store"  # encrypted files only

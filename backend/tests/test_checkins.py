@@ -182,7 +182,8 @@ def test_full_checkin_scores_independently(client):
     assert (q["pcptsd5"]["status"], q["pcptsd5"]["total"], q["pcptsd5"]["cutoffUsed"]) == ("SCORED", 0, 4)
     assert res["safety"]["status"] == "NO_REPORTED"
     assert res["alertReasons"] == ["PHQ8_POSITIVE"]
-    assert res["ml"]["ptsd"]["reason"] == "MODEL_UNAVAILABLE" and res["ml"]["textSource"] == "TYPED"
+    # 5 words is below NLP_MIN_WORDS: insufficient text, never Low (D-35, D-52)
+    assert res["ml"]["ptsd"]["reason"] == "INSUFFICIENT_TEXT" and res["ml"]["textSource"] == "TYPED"
     assert "phq8Total" not in str(res["ml"])  # sections are never combined (D-34)
 
 

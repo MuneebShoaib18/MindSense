@@ -16,6 +16,8 @@ dependencies = [
     "python-multipart>=0.0.9",
     "pyjwt>=2.8",
     "email-validator>=2.1",
+    "faster-whisper>=1.1",  # self-hosted speech to text (D-52)
+    "av>=11,<16",  # faster-whisper 1.2 fails with PyAV 16 and later
 ]
 
 [project.optional-dependencies]

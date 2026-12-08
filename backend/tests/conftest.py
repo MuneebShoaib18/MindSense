@@ -24,6 +24,8 @@ with open(os.path.join(_AUDIO, "kek"), "w") as _f:
 os.environ["AUDIO_KEK_FILE"] = os.path.join(_AUDIO, "kek")
 os.environ["AUDIO_STORE_DIR"] = os.path.join(_AUDIO, "store")
 os.environ["AUDIO_KEYS_DIR"] = os.path.join(_AUDIO, "keys")
+# The real Whisper model is never loaded in tests; tests that need speech to text install a stand-in.
+os.environ["STT_ENABLED"] = "false"
 
 from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
