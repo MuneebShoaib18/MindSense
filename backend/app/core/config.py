@@ -49,6 +49,10 @@ class Settings(BaseSettings):
     audio_keys_dir: str = "/data/audio_keys"  # RAM keystore (tmpfs)
     audio_kek_file: str = "/run/secrets/audio_kek"
     audio_retention_hours: int = 24
+    # Audio Intelligence (Mod-II, D-54). Rejection rules from 03 §7.1.
+    audio_analysis_enabled: bool = True
+    audio_q_min: float = 0.45
+    audio_min_speech_s: float = 5.0
 
     # Fixed safety texts (D-46). Kept in one place so every surface uses identical wording.
     disclaimer_text: str = "MindSense provides preliminary screening only. It is not a medical diagnosis."

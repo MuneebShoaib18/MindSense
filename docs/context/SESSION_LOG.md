@@ -119,3 +119,8 @@ Template:
 - Applied the "Dusk Garden" theme to the real Phase 4 frontend (all pages share `styles.css`) and cut page text; restyled the HTML mock-ups and PNGs.
 - An earlier preview with sample data (branch `claude/serene-thompson-4md5fq`, built on Phase 1 by mistake) was superseded; that branch now carries the Phase 4 code plus this restyle.
 - No backend, API, safety wording or check-in logic changed.
+
+## 2026-12-08 · Phase 5 pre-G1 (D-54)
+- Added `backend/app/services/audio_intel.py`: in-memory decoding, webrtcvad speech detection, quality score Q, eGeMAPS + spectral + pause features; wired into the screening task beside speech to text; migration `0005` adds 4 columns to `responses`.
+- 15 new tests with synthetic signals; 174 tests pass on PostgreSQL 16.
+- Next: DAIC-WOZ audio feature extraction script for after G1; check the Docker image builds with the new audio libraries.

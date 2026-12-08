@@ -405,3 +405,15 @@ The project owner approved in-app-only notifications (no email or SMS in V1) and
 - **Shape:** pill navigation, buttons and options; 22 px rounded cards.
 - **Copy:** headings and subtitles cut to a few words; the full screening notice on Privacy is folded into "Read the screening notice" (open by default until consent is given). Safety texts (D-46), helplines, the escalation policy and instrument wording are unchanged.
 - The HTML mock-ups in `docs/ui-mockups/` use the same theme; the dashboard mock-up now keeps AI estimates and questionnaires separate (D-34) with no anxiety AI estimate (D-27).
+
+**D-54 · 2026-12-08 · Phase 5 before Gate G1: audio preprocessing, quality score and features (Mod-II)** *(Implements 03 §7.1 audio inputs; adds 4 columns to `responses`, no table)*
+- **Where it runs:** in the screening task, in the same loop as speech to text. Each recording is decrypted **once, in memory only**; decoding (PyAV/FFmpeg, 16 kHz mono), speech detection and feature extraction all work on in-memory arrays. No plaintext audio touches disk or logs (D-45).
+- **Speech detection:** webrtcvad, mode 2, 30 ms frames; frames below about -60 dBFS never count as speech.
+- **Quality score Q:** weighted geometric mean of three sub-scores, each 0 to 1: SNR (5 dB gives 0, 25 dB gives 1; weight 0.5), speech ratio (50% or more gives 1; weight 0.25), clipping (2% clipped samples or more gives 0; weight 0.25). A geometric mean means one very bad part rejects the clip. **Weights and ranges are placeholders** to re-check during validation.
+- **Rejection (03 §7.1):** a recording is valid only if Q ≥ 0.45 **and** it has ≥ 5 s of detected speech. Features are computed and stored **only** for valid recordings (a CHECK constraint enforces this).
+- **Features:** the 88 eGeMAPS v02 functionals (openSMILE), MFCC 1 to 13 mean and std, spectral centroid, bandwidth, rolloff, flatness and zero-crossing rate (librosa), and pause features from VAD (count, mean and total length, pauses per minute, mean speech run). Computed on speech frames only. Stored as JSONB in `responses.audio_features`; `audio_quality`, `audio_speech_s` and `audio_valid` beside it (migration `0005`).
+- **No effect on results yet:** there is no audio model before Gate G1, so AI estimates stay INCONCLUSIVE. Fusion (Phase 6) will use `audio_valid` for the text-only fallback.
+- **Retention:** features are numbers, not audio; they are kept under consent and deleted with the account, like transcripts (03 §8.3).
+- **If a library is missing,** the check-in still completes and the columns stay NULL. Config switch: `AUDIO_ANALYSIS_ENABLED`.
+- **Tests** use synthetic vowel-like signals only (no real voices): silence, clean, noisy, clipped and too-short cases, the eGeMAPS pitch value, decoding at 8 kHz, pipeline storage and the database constraints.
+- Alternatives: weighted average for Q (rejected: a silent or very noisy clip could still pass); Silero VAD (heavier, needs PyTorch); storing features in a separate table (not allowed, 7 tables only).

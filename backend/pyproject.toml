@@ -18,6 +18,9 @@ dependencies = [
     "email-validator>=2.1",
     "faster-whisper>=1.1",  # self-hosted speech to text (D-52)
     "av>=11,<16",  # faster-whisper 1.2 fails with PyAV 16 and later
+    "webrtcvad-wheels>=2.0.14",  # speech detection (Mod-II, D-54)
+    "opensmile>=2.5",  # eGeMAPS acoustic features (Mod-II, D-54)
+    "librosa>=0.10",  # MFCC and spectral features (Mod-II, D-54)
 ]
 
 [project.optional-dependencies]

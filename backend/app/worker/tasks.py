@@ -23,7 +23,7 @@ from app.models.enums import (
     SessionErrorCode,
     SessionStatus,
 )
-from app.services import audio_crypto, stt
+from app.services import audio_crypto, audio_intel, stt
 from app.services import scoring as sc
 from app.services.audio_erasure import erase_response_audio
 from app.services.crisis import has_crisis_language
@@ -72,18 +72,37 @@ def _fail(session_id: uuid.UUID, code: SessionErrorCode) -> None:
     log.warning("session %s failed: %s", session_id, code)
 
 
-def transcribe_session(rows) -> None:
-    """Fill transcript_text for each recording not yet transcribed (a retry skips done ones).
-    The decrypted audio exists only in memory for the length of one call. If the model is not
-    available the check-in still completes: the questionnaire scores do not depend on it (D-52)."""
+def analyze_recordings(rows) -> None:
+    """Mod-I and Mod-II for each recording: transcript (D-52) and audio quality and features (D-54).
+    Each recording is decrypted once, only in memory, for the length of one loop step. A retry
+    skips work already done. If a model or library is missing the check-in still completes: the
+    questionnaire scores do not depend on it."""
+    cfg = get_settings()
+    stt_ok, audio_ok = True, cfg.audio_analysis_enabled
     for r, _, _ in rows:
-        if not r.audio_path or r.transcript_text is not None:
+        if not r.audio_path:
             continue
-        try:
-            r.transcript_text = stt.transcribe(audio_crypto.decrypt(r.id, r.audio_path))
-        except stt.SttUnavailable as exc:
-            log.warning("speech to text unavailable: %s", exc)
-            return
+        need_stt = stt_ok and r.transcript_text is None
+        need_audio = audio_ok and r.audio_quality is None
+        if not (need_stt or need_audio):
+            continue
+        audio = audio_crypto.decrypt(r.id, r.audio_path)
+        if need_stt:
+            try:
+                r.transcript_text = stt.transcribe(audio)
+            except stt.SttUnavailable as exc:
+                log.warning("speech to text unavailable: %s", exc)
+                stt_ok = False
+        if need_audio:
+            try:
+                a = audio_intel.analyze(audio, cfg.audio_q_min, cfg.audio_min_speech_s)
+                r.audio_quality, r.audio_speech_s, r.audio_valid = a.quality, a.speech_s, a.valid
+                r.audio_features = a.features or None
+            except audio_intel.AudioUnavailable as exc:
+                log.warning("audio analysis unavailable: %s", exc)  # never logs audio or content
+                if "decoded" not in str(exc):
+                    audio_ok = False
+        del audio
 
 
 def build_result(db, s: CheckInSession) -> dict:
@@ -109,16 +128,18 @@ def build_result(db, s: CheckInSession) -> dict:
     ptsd = sc.score_pcptsd5(answers, "PCPTSD5" in skipped, cfg.pcptsd5_cutoff)
     safety_response, safety_status = sc.safety(answers if "SAFETY" not in skipped else {})
 
-    # c. Mod-I: transcribe voice answers, crisis lexicon on all text, sufficiency rule (03 §8.1 c)
+    # c and d. Mod-I and Mod-II: transcripts, audio quality and features (03 §8.1 c, d);
+    # crisis lexicon on all text; sufficiency rule
     if s.input_mode == InputMode.VOICE:
-        transcribe_session(rows)
+        analyze_recordings(rows)
     typed = [r.answer_text for r, _, _ in rows if r.answer_text]
     transcripts = [r.transcript_text for r, _, _ in rows if r.transcript_text]
     crisis_language = any(has_crisis_language(t) for t in typed + transcripts)
     suff = check_sufficiency(typed, transcripts, cfg.nlp_min_words)
     source = suff.source
 
-    # c to f. AI estimates: no validated model yet (Gate G1). Too little text is INSUFFICIENT_TEXT;
+    # d to f. AI estimates: no validated text or audio model yet (Gate G1). Audio features are stored
+    # for the Phase 5 and 6 models but do not change any result yet. Too little text is INSUFFICIENT_TEXT;
     # enough text is MODEL_UNAVAILABLE. Never Low (D-35, D-51).
     ml_reason = InconclusiveReason.MODEL_UNAVAILABLE if suff.sufficient else InconclusiveReason.INSUFFICIENT_TEXT
 

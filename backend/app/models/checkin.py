@@ -12,8 +12,20 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import REAL, Boolean, DateTime, ForeignKey, Index, Integer, SmallInteger, Text, UniqueConstraint, text
-from sqlalchemy.dialects.postgresql import ARRAY, UUID
+from sqlalchemy import (
+    REAL,
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    SmallInteger,
+    Text,
+    UniqueConstraint,
+    text,
+)
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, created_at_col, uuid_pk
@@ -73,6 +85,12 @@ class Response(Base):
         UniqueConstraint("session_id", "question_id", name="uq_responses_session_question"),
         # Partial index: lets the hourly cleanup find audio that still exists, quickly.
         Index("ix_responses_audio_pending", "created_at", postgresql_where=text("audio_path IS NOT NULL")),
+        # Mod-II values stay in range; features exist only for a recording that passed the quality rules (D-54).
+        CheckConstraint(
+            "audio_quality IS NULL OR (audio_quality >= 0 AND audio_quality <= 1)", name="audio_quality_range"
+        ),
+        CheckConstraint("audio_speech_s IS NULL OR audio_speech_s >= 0", name="audio_speech_nonneg"),
+        CheckConstraint("audio_features IS NULL OR audio_valid IS TRUE", name="audio_features_need_valid"),
     )
 
     id: Mapped[uuid.UUID] = uuid_pk()
@@ -86,4 +104,9 @@ class Response(Base):
     audio_path: Mapped[str | None] = mapped_column(Text)  # encrypted file; NULL after erasure
     audio_duration_s: Mapped[float | None] = mapped_column(REAL)
     audio_deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Mod-II (D-54): numbers only, never audio. Kept under consent, deleted with the account.
+    audio_quality: Mapped[float | None] = mapped_column(REAL)  # quality score Q, 0 to 1
+    audio_speech_s: Mapped[float | None] = mapped_column(REAL)  # seconds of detected speech
+    audio_valid: Mapped[bool | None] = mapped_column(Boolean)  # Q >= 0.45 and speech >= 5 s
+    audio_features: Mapped[dict | None] = mapped_column(JSONB)  # eGeMAPS, spectral and pause features
     created_at: Mapped[datetime] = created_at_col()

@@ -24,14 +24,15 @@ Participant turns sharing on. An **Admin** manages accounts but never sees scree
 
 ## 2. Current status (update this line every session)
 
-> **As of 2026-12-08 (Phase 4, pre-G1 part):** V1 design is **finalized** in decisions D-27 to D-46 (`docs/context/04_DECISION_LOG.md`);
-> implementation choices are D-47 to D-52. The current design is in `docs/context/03_ARCHITECTURE_AND_DESIGN.md` and `docs/design/`;
+> **As of 2026-12-08 (Phase 5, pre-G1 part):** V1 design is **finalized** in decisions D-27 to D-46 (`docs/context/04_DECISION_LOG.md`);
+> implementation choices are D-47 to D-54. The current design is in `docs/context/03_ARCHITECTURE_AND_DESIGN.md` and `docs/design/`;
 > these **override SRDS v2** until the SRDS v2.1 update.
-> **Phases 1 to 3 are done; Phase 4 is done up to Gate G1:** self-hosted Whisper speech to text (English, decoded in memory),
-> text cleaning, the sufficiency rule with a placeholder `NLP_MIN_WORDS = 20`, crisis check on transcripts, and the DAIC-WOZ
-> preparation script. 159 passing tests. AI estimates stay INCONCLUSIVE (`MODEL_UNAVAILABLE` or `INSUFFICIENT_TEXT`) until models exist.
+> **Phases 1 to 3 are done; Phases 4 and 5 are done up to Gate G1:** Whisper speech to text, text cleaning and the sufficiency rule (Mod-I);
+> in-memory audio decoding, webrtcvad speech detection, quality score Q (placeholder weights), eGeMAPS, MFCC/spectral and pause
+> features stored per recording (Mod-II, D-54). UI uses the "Dusk Garden" theme (D-53). 174 passing tests.
+> AI estimates stay INCONCLUSIVE (`MODEL_UNAVAILABLE` or `INSUFFICIENT_TEXT`) until models exist; audio features change no result yet.
 > **Model training is blocked** until dataset access is confirmed (Gate G1, D-28). The crisis lexicon is provisional (Q7).
-> Next step: Phase 5 pre-G1 part (FFmpeg, VAD, quality score, eGeMAPS features), or Phases 7 and 8 work that needs no models; and the dataset application.
+> Next step: DAIC-WOZ audio feature extraction script (ready for G1), Phases 7 and 8 work that needs no models; and the dataset application.
 
 ## 3. Source of truth and file map
 

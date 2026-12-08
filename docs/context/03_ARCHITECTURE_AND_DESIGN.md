@@ -143,7 +143,7 @@ Class diagram impact (for SRDS v2.1):
 ### 7.1 Inputs
 - **Typed text:** the optional wellbeing answers (`answer_text`).
 - **Voice transcript:** Whisper `language="en"` on each voice answer (`transcript_text`). Only segments that pass the transcription-quality checks count as "usable"; the checks are set during validation.
-- **Audio features:** 16 kHz mono, VAD, quality score Q (reject if Q < 0.45 or < 5 s of usable speech), eGeMAPS and spectral features.
+- **Audio features:** 16 kHz mono, VAD, quality score Q (reject if Q < 0.45 or < 5 s of usable speech), eGeMAPS and spectral features. Q is a weighted geometric mean of SNR, speech ratio and clipping sub-scores (D-54; weights are placeholders until validation). Stored per recording as `responses.audio_quality`, `audio_speech_s`, `audio_valid`, `audio_features`.
 - **Not used:** wellbeing frequency answers and questionnaire answers are **never** ML inputs (D-31, D-34).
 
 ### 7.2 Text sufficiency rule (D-35)
