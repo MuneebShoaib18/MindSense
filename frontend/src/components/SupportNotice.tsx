@@ -4,12 +4,12 @@ import { SAFETY_TEXT } from "../safetyText";
 export default function SupportNotice() {
   return (
     <div className="notice" style={{ marginBottom: 18, lineHeight: 1.5 }}>
-      {SAFETY_TEXT.disclaimer} If you need urgent help, call{" "}
+      {SAFETY_TEXT.disclaimer} Urgent help:{" "}
       {SAFETY_TEXT.helplines.map((h, i) => (
         <span key={h.number}>
-          {i > 0 && " or "}
+          {i > 0 && " · "}
           <b>
-            {h.name} ({h.number})
+            {h.name.includes(h.number) ? h.name : `${h.name} ${h.number}`}
           </b>
         </span>
       ))}

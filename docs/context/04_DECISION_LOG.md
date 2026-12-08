@@ -397,3 +397,11 @@ The project owner approved in-app-only notifications (no email or SMS in V1) and
 - **If the speech model cannot load,** the check-in still completes with its questionnaire scores; the transcript stays empty and the AI estimate is INCONCLUSIVE. Reason: questionnaire results and crisis help must never depend on an optional model. The worker logs a warning.
 - **`ml/text/prepare_daicwoz.py`** turns DAIC-WOZ transcripts and labels into one JSON line per participant (participant speech only), with a `truncate` helper for the 03 §7.3 experiment. It may only be run after Gate G1; output goes to the git-ignored `ml/data/`.
 - **Dependency pin:** `av<16`, because faster-whisper 1.2 fails with PyAV 16 and later.
+
+**D-53 · 2026-12-08 · "Dusk Garden" visual theme and shorter copy** *(Replaces the D-50 palette and fonts; no behaviour change)*
+- Requested by the team: a less generic, more distinctive look, and much less text on every page.
+- **Palette:** warm paper `#f5efe4`, deep pine `#1f4b45` for structure and feature panels, apricot `#ee9b5b` for main actions, plum `#5e3a64` for links and avatars, brick `#b8442e` for High and destructive actions. Status colours keep their risk meaning.
+- **Type:** Fraunces for headings, Inter for text, both bundled with `@fontsource` (no outside font server).
+- **Shape:** pill navigation, buttons and options; 22 px rounded cards.
+- **Copy:** headings and subtitles cut to a few words; the full screening notice on Privacy is folded into "Read the screening notice" (open by default until consent is given). Safety texts (D-46), helplines, the escalation policy and instrument wording are unchanged.
+- The HTML mock-ups in `docs/ui-mockups/` use the same theme; the dashboard mock-up now keeps AI estimates and questionnaires separate (D-34) with no anxiety AI estimate (D-27).

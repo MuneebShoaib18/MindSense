@@ -21,55 +21,50 @@ export default function ParticipantDashboard() {
 
   return (
     <main className="main">
-      <Eyebrow>Your dashboard</Eyebrow>
       <h1>
         {greeting()}, <em>{me?.fullName.split(" ")[0]}</em>
       </h1>
-      <div className="sub">Here is a summary of your recent check-ins.</div>
-      <SupportNotice />
+      <div className="sub">Welcome back.</div>
       {consent && !consent.isGranted && (
         <div className="notice warn" style={{ marginBottom: 18 }}>
-          Please review and accept the screening notice before your first check-in. <Link to="/privacy">Go to Privacy</Link>
+          Accept the screening notice to start. <Link to="/privacy">Review it</Link>
         </div>
       )}
       <div className="grid cards">
         <div className="card">
-          <div className="label">Latest Result</div>
-          <div className="empty">No check-ins yet. Your questionnaire scores and preliminary AI estimates will appear here, in separate sections.</div>
+          <div className="label">Latest result</div>
+          <div className="empty">No check-ins yet.</div>
         </div>
         <div className="panel on-dark">
-          <Eyebrow>New check-in</Eyebrow>
-          <h2>
-            How are you <em>feeling</em> today?
+          <Eyebrow>Ready when you are</Eyebrow>
+          <h2 style={{ fontSize: 34, lineHeight: 1.1, margin: "18px 0 26px" }}>
+            How are you, <em>really?</em>
           </h2>
-          <div style={{ fontSize: 15, marginBottom: 18, lineHeight: 1.55 }}>
-            Answer 7 short wellbeing prompts by voice or by typing, then the PHQ-8, GAD-7 and PC-PTSD-5 questionnaires.
-          </div>
-          <Link className="btn p" style={{ width: "100%" }} to="/checkin">
-            Start check-in
-          </Link>
-          <div className="muted" style={{ marginTop: 10 }}>
-            About 10 minutes. Voice or typing.
+          <div className="row">
+            <Link className="btn p" to="/checkin">
+              Start check-in →
+            </Link>
+            <span className="muted">~10 min</span>
           </div>
         </div>
         <div className="card">
-          <div className="label">Recent Check-ins</div>
+          <div className="label">Recent check-ins</div>
           <div className="empty">Nothing here yet.</div>
         </div>
         <div className="card">
-          <div className="label">Privacy & Sharing</div>
+          <div className="label">Sharing</div>
           {consent ? (
             <>
               <div className="row" style={{ marginBottom: 12, fontSize: 14 }}>
-                <span>Consent given</span>
+                <span>Consent</span>
                 <span className={`badge ${consent.isGranted ? "b-low" : "b-grey"}`}>{consent.isGranted ? "Active" : "Not given"}</span>
               </div>
               <div className="row" style={{ marginBottom: 12, fontSize: 14 }}>
-                <span>Linked counselor</span>
+                <span>Counselor</span>
                 <span>{consent.counselor?.name ?? "None"}</span>
               </div>
               <div className="row" style={{ marginBottom: 16, fontSize: 14 }}>
-                <span>Sharing results</span>
+                <span>Sharing</span>
                 <span className={`badge ${consent.sharingEnabled ? "b-low" : "b-grey"}`}>{consent.sharingEnabled ? "On" : "Off"}</span>
               </div>
             </>
@@ -77,9 +72,12 @@ export default function ParticipantDashboard() {
             <div className="empty">Loading...</div>
           )}
           <Link className="btn" style={{ width: "100%" }} to="/privacy">
-            Manage privacy
+            Manage
           </Link>
         </div>
+      </div>
+      <div style={{ marginTop: 24 }}>
+        <SupportNotice />
       </div>
     </main>
   );

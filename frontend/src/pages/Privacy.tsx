@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { api, ApiError, type Consent } from "../api";
 import { useAuth } from "../auth";
-import Eyebrow from "../components/Eyebrow";
 import Toggle from "../components/Toggle";
 
 // Consent & Privacy Settings (screen 4; UC-03). Every change is saved on the server at once.
@@ -81,13 +80,12 @@ export default function Privacy() {
 
   return (
     <main className="main">
-      <Eyebrow>Privacy</Eyebrow>
       <h1>
-        Consent & <em>privacy</em> settings
+        Your data, <em>your call.</em>
       </h1>
-      <div className="sub">You decide who can see your screening results. Changes apply right away.</div>
+      <div className="sub">Changes apply instantly.</div>
       {welcome && !c.isGranted && (
-        <div className="alert ok">Welcome to MindSense. Please read the screening notice below and give your consent to start.</div>
+        <div className="alert ok">Welcome! Read the notice below and give consent to start.</div>
       )}
       {msg && (
         <div className={`alert ${msg.kind}`} role={msg.kind === "e" ? "alert" : "status"}>
@@ -97,6 +95,8 @@ export default function Privacy() {
       <div className="grid cols">
         <section className="card">
           <div className="label">Consent</div>
+          <details className="more" open={!c.isGranted}>
+            <summary>Read the screening notice</summary>
           <div style={{ fontSize: 14, lineHeight: 1.55, marginBottom: 12, color: "var(--body)" }}>
             MindSense uses your answers to give a <b>preliminary screening</b>. Validated questionnaires (PHQ-8, GAD-7 and PC-PTSD-5) are
             scored separately from AI estimates, which cover Depression and PTSD only. It is not a medical diagnosis. Your voice recordings
@@ -106,9 +106,10 @@ export default function Privacy() {
           <div className="notice" style={{ fontSize: 13, lineHeight: 1.5, marginBottom: 14 }}>
             {c.escalationPolicy}
           </div>
+          </details>
           <div className="row" style={{ fontSize: 14 }}>
             <span>
-              <b>I agree to the screening notice</b>
+              <b>I agree</b>
               <br />
               <span className="muted">
                 Policy version {c.isGranted ? c.policyVersion : c.currentPolicyVersion}
@@ -120,9 +121,9 @@ export default function Privacy() {
         </section>
 
         <section className="card">
-          <div className="label">Counselor Sharing</div>
+          <div className="label">Counselor sharing</div>
           <form className="f" onSubmit={link}>
-            <label htmlFor="code">Counselor invite code</label>
+            <label htmlFor="code">Invite code</label>
             <div style={{ display: "flex", gap: 10 }}>
               <input id="code" placeholder="MS-XXXXX-XXXXX" value={code} onChange={(e) => setCode(e.target.value)} disabled={!c.isGranted} />
               <button className="btn" disabled={busy || !code.trim() || !c.isGranted}>
@@ -145,21 +146,19 @@ export default function Privacy() {
           )}
           <div className="row" style={{ fontSize: 14 }}>
             <span>
-              <b>Share my results with this counselor</b>
-              <br />
-              <span className="muted">Turn off at any time to stop access</span>
+              <b>Share my results</b>
             </span>
             <Toggle label="Share my results" on={c.sharingEnabled} disabled={busy || !c.counselor || !c.isGranted} onChange={setSharing} />
           </div>
         </section>
 
         <section className="card">
-          <div className="label">Your Data</div>
+          <div className="label">Your data</div>
           {[
-            ["Voice recordings", "Encrypted, deleted within 24 hours"],
-            ["Text answers and results", "Kept until you delete your account"],
-            ["Who can see results", c.sharingEnabled ? "You and your linked counselor" : "Only you"],
-            ["Admins", "See account details only, never results"],
+            ["Voice recordings", "Erased < 24h"],
+            ["Answers & results", "Until you delete"],
+            ["Who sees results", c.sharingEnabled ? "You + counselor" : "Only you"],
+            ["Admins", "Never see results"],
           ].map(([k, v]) => (
             <div key={k} className="row" style={{ fontSize: 14, marginBottom: 10 }}>
               <span>{k}</span>
@@ -170,10 +169,10 @@ export default function Privacy() {
 
         <section className="card" style={{ borderColor: "#f0c3ba" }}>
           <div className="label" style={{ color: "#a3301f" }}>
-            Delete Account
+            Delete account
           </div>
           <div style={{ fontSize: 14, lineHeight: 1.5, marginBottom: 12, color: "var(--body)" }}>
-            Permanently delete your account, check-ins, results and notes. This cannot be undone.
+            Permanent. Everything goes.
           </div>
           <div className="f">
             <label htmlFor="confirm">Type DELETE to confirm</label>

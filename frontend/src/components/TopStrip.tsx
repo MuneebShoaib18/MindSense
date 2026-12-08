@@ -10,11 +10,10 @@ export default function TopStrip() {
           {SAFETY_TEXT.helplines.map((h, i) => (
             <span key={h.number}>
               {i > 0 && " · "}
-              {h.name}: <b>{h.number}</b>
+              {h.name.includes(h.number) ? <b>{h.name}</b> : <>{h.name}: <b>{h.number}</b></>}
             </span>
           ))}
         </span>
-        <span>{SAFETY_TEXT.disclaimer}</span>
       </div>
     </div>
   );

@@ -114,3 +114,8 @@ Template:
 - Decisions: D-52
 - Next: Phase 5 pre-G1 (audio preprocessing and features) or Phases 7 and 8; dataset application
 - Blockers: model training blocked until Gate G1
+
+## 2026-12-08 · UI restyle (D-53)
+- Applied the "Dusk Garden" theme to the real Phase 4 frontend (all pages share `styles.css`) and cut page text; restyled the HTML mock-ups and PNGs.
+- An earlier preview with sample data (branch `claude/serene-thompson-4md5fq`, built on Phase 1 by mistake) was superseded; that branch now carries the Phase 4 code plus this restyle.
+- No backend, API, safety wording or check-in logic changed.

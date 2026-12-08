@@ -67,7 +67,7 @@ export default function Admin() {
       <h1>
         User <em>management</em>
       </h1>
-      <div className="sub">Verify counselor accounts and manage user status. Screening answers, results and notes are not visible to admins.</div>
+      <div className="sub">Accounts only. Screening data is never visible here.</div>
       {msg && (
         <div className={`alert ${msg.kind}`} role={msg.kind === "e" ? "alert" : "status"}>
           {msg.text}

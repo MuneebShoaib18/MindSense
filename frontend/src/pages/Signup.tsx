@@ -119,9 +119,10 @@ export default function Signup() {
         <AuthSide />
         <div className="auth-form">
         <form className="form" onSubmit={submit} noValidate>
-          <Eyebrow>Get started</Eyebrow>
-          <h1>Create your account</h1>
-          <div className="sub">Choose your role. Participant accounts are active right away.</div>
+          <h1>
+            Join <em>MindSense</em>
+          </h1>
+          <div className="sub">Adults 18+ only.</div>
           <div className="tabs" role="tablist">
             {(["PARTICIPANT", "COUNSELOR"] as const).map((r) => (
               <button key={r} type="button" role="tab" aria-selected={role === r} className={role === r ? "on" : ""} onClick={() => setRole(r)}>

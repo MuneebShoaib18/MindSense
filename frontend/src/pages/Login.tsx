@@ -3,7 +3,6 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ApiError } from "../api";
 import { homeFor, useAuth } from "../auth";
 import AuthSide from "../components/AuthSide";
-import Eyebrow from "../components/Eyebrow";
 import PublicNav from "../components/PublicNav";
 
 // UC-02: log in with email and password.
@@ -37,9 +36,8 @@ export default function Login() {
         <AuthSide />
         <div className="auth-form">
         <form className="form narrow" onSubmit={submit} noValidate>
-          <Eyebrow>Welcome back</Eyebrow>
-          <h1>Log in</h1>
-          <div className="sub">Enter your email and password to continue.</div>
+          <h1>Welcome back</h1>
+          <div className="sub">Good to see you.</div>
           {notice && <div className="alert ok">{notice}</div>}
           {error && (
             <div className="alert e" role="alert">
@@ -65,7 +63,7 @@ export default function Login() {
             {busy ? "Logging in..." : "Log in"}
           </button>
           <p className="muted" style={{ marginTop: 18 }}>
-            Don't have an account? <Link to="/signup">Sign up</Link>
+            New here? <Link to="/signup">Create an account</Link>
           </p>
         </form>
         </div>

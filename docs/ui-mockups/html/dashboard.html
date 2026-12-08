@@ -1,18 +1,31 @@
-<html><head><link rel="stylesheet" href="base.css"><style>.cards{grid-template-columns:2fr 1fr}.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}.lv div{border:1px solid #eef0f3;border-radius:8px;padding:12px}.lv b{display:block;font-size:15px;margin-bottom:6px}</style></head><body><div class="frame">
-<div class="nav"><div class="logo"><i></i>MindSense</div><div class="links"><a class="on">Dashboard</a><a>Check-in</a><a>History</a><a>Privacy</a></div><div class="user"><div class="av">AK</div>Ayesha Khan</div></div>
-<div class="main"><h1>Good afternoon, Ayesha</h1><div class="sub">Here is a summary of your recent check-ins.</div>
-<div class="notice" style="margin-bottom:18px">MindSense offers preliminary screening only and is not a medical diagnosis. If you need urgent help, call <b>Umang Helpline (0311-7786264)</b> or <b>1122</b>.</div>
-<div class="grid cards">
-<div class="card"><div class="row"><div class="label" style="margin:0">Latest Result · Nov 22, 2026 · Voice</div><span class="btn">View report</span></div>
-<div class="lv"><div><b>Depression</b><span class="badge b-mod">Moderate</span> <span class="muted">High confidence</span></div><div><b>Anxiety</b><span class="badge b-high">High</span> <span class="muted">High confidence</span></div><div><b>PTSD</b><span class="badge b-low">Low</span> <span class="muted">Low confidence</span></div></div></div>
-<div class="card"><div class="label">New Check-in</div><div style="font-size:15px;margin-bottom:14px;line-height:1.45">Answer 5 to 10 short questions by voice or by typing. It takes about 6 minutes.</div><div class="btn p" style="width:100%">Start check-in</div></div>
-<div class="card"><div class="label">Recent Check-ins</div><table><tr><th>Date</th><th>Mode</th><th>Depression</th><th>Anxiety</th><th>PTSD</th></tr>
-<tr><td>Nov 22, 2026</td><td><span class="badge b-blue">Voice</span></td><td><span class="badge b-mod">Moderate</span></td><td><span class="badge b-high">High</span></td><td><span class="badge b-low">Low</span></td></tr>
-<tr><td>Nov 15, 2026</td><td><span class="badge b-grey">Text</span></td><td><span class="badge b-mod">Moderate</span></td><td><span class="badge b-mod">Moderate</span></td><td><span class="badge b-low">Low</span></td></tr>
-<tr><td>Nov 8, 2026</td><td><span class="badge b-blue">Voice</span></td><td><span class="badge b-low">Low</span></td><td><span class="badge b-mod">Moderate</span></td><td><span class="badge b-low">Low</span></td></tr></table></div>
-<div class="card"><div class="label">Privacy & Sharing</div>
-<div class="row" style="margin-bottom:12px;font-size:14px"><span>Consent given</span><span class="badge b-low">Active</span></div>
-<div class="row" style="margin-bottom:12px;font-size:14px"><span>Linked counselor</span><span>Sana Malik</span></div>
-<div class="row" style="margin-bottom:16px;font-size:14px"><span>Sharing results</span><span class="tog"></span></div>
-<div class="btn" style="width:100%">Manage privacy</div></div>
-</div></div></div></body></html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.top{grid-template-columns:1.25fr 1fr 1fr}.bot{grid-template-columns:1.6fr 1fr;margin-top:20px}
+.start{display:flex;flex-direction:column;justify-content:space-between;min-height:250px}
+.start h2{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.1;letter-spacing:-.02em}
+.est{display:flex;justify-content:space-between;align-items:flex-end;padding:14px 0;border-bottom:1px solid #EFE7D8}.est:last-child{border:0;padding-bottom:0}
+.est b{font-family:var(--serif);font-weight:400;font-size:24px}
+.q{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;padding:12px 0;border-bottom:1px solid #EFE7D8}.q:last-child{border:0}
+.meter{grid-column:1/3;height:6px;border-radius:3px;background:var(--paper-2);overflow:hidden}.meter i{display:block;height:100%;border-radius:3px}
+.spark{display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:20px}.spark i{flex:1;border-radius:8px 8px 3px 3px;background:var(--sage)}
+</style></head><body><div class="frame">
+<div class="nav"><div class="logo"><i></i>MindSense</div><div class="links"><a class="on">Home</a><a>Check-in</a><a>History</a><a>Privacy</a></div><div class="user"><div class="av">AK</div>Ayesha</div></div>
+<div class="main"><h1>Afternoon, <em>Ayesha.</em></h1><div class="sub">Last check-in · Nov 22</div>
+<div class="grid top">
+<div class="card dark start"><div class="label">Ready when you are</div><h2>How are you,<br>really?</h2><div class="row"><span class="btn p">Start check-in →</span><span style="font-size:13px;opacity:.75">~6 min</span></div></div>
+<div class="card"><div class="row"><div class="label" style="margin:0">AI estimate</div><span class="badge b-grey">Preliminary</span></div>
+<div class="est"><div><div class="muted">Depression</div><b>Moderate</b></div><span class="badge b-mod">Mod</span></div>
+<div class="est"><div><div class="muted">PTSD</div><b>Low</b></div><span class="badge b-low">Low</span></div></div>
+<div class="card"><div class="label">Questionnaires</div>
+<div class="q"><span>PHQ-8 <span class="muted">· 11/24</span></span><span class="badge b-mod">Moderate</span><div class="meter"><i style="width:46%;background:var(--apricot)"></i></div></div>
+<div class="q"><span>GAD-7 <span class="muted">· 6/21</span></span><span class="badge b-low">Mild</span><div class="meter"><i style="width:29%;background:var(--pine-2)"></i></div></div>
+<div class="q"><span>PC-PTSD-5 <span class="muted">· 1/5</span></span><span class="badge b-grey">Below cut-off</span><div class="meter"><i style="width:20%;background:var(--plum)"></i></div></div></div>
+</div>
+<div class="grid bot">
+<div class="card"><div class="row"><div class="label" style="margin:0">PHQ-8 over time</div><span class="btn s">History</span></div>
+<div class="spark"><i style="height:40%"></i><i style="height:52%"></i><i style="height:48%"></i><i style="height:62%"></i><i style="height:55%"></i><i style="height:46%;background:var(--apricot)"></i></div></div>
+<div class="card"><div class="label">Sharing</div>
+<div class="row" style="margin-bottom:18px"><span style="display:flex;gap:10px;align-items:center"><span class="av" style="background:var(--pine-2)">SM</span><b>Sana Malik</b></span><span class="tog"></span></div>
+<span class="btn s">Manage</span></div>
+</div>
+<div class="notice" style="margin-top:20px">⚑ <span>Not a medical diagnosis. Not monitored in real time. Urgent help: <b>Umang 0311-7786264</b> · <b>1122</b></span></div>
+</div></div></body></html>

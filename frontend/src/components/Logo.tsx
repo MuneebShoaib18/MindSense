@@ -13,7 +13,6 @@ export default function Logo() {
       </span>
       <span>
         <span className="name">MindSense</span>
-        <span className="tag">Preliminary screening</span>
       </span>
     </Link>
   );

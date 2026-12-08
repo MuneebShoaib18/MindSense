@@ -10,7 +10,6 @@ export default function PublicNav({ prompt, to, action }: { prompt: string; to: 
         <div className="in">
           <Logo />
           <div className="user">
-            <span className="muted">{prompt}</span>
             <Link className="btn p" to={to}>
               {action}
             </Link>

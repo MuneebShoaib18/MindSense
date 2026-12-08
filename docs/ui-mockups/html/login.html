@@ -1,24 +1,25 @@
-<html><head><link rel="stylesheet" href="base.css"><style>
-.wrap{display:flex;height:760px}
-.left{width:46%;background:linear-gradient(160deg,#1e40af,#2563eb 60%,#3b82f6);color:#fff;padding:46px 52px;display:flex;flex-direction:column}
-.left .logo{color:#fff}.left .logo i{border-color:#fff}.left .logo i:after{border-color:#fff}
-.big{font-size:44px;font-weight:700;line-height:1.15;margin-top:auto}
-.tag{font-size:17px;opacity:.9;margin:16px 0 26px;line-height:1.5}
-.chip{display:inline-block;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:6px 12px;font-size:13px;margin:0 8px 8px 0}
-.foot{font-size:12px;opacity:.8;margin-top:30px}
-.right{flex:1;display:flex;align-items:center;justify-content:center;background:#fff}
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+.wrap{display:flex;height:800px}
+.left{width:50%;background:var(--pine);color:var(--paper);padding:48px 56px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.left .logo i{background:var(--paper)}.left .logo i:after{border-color:var(--pine)}
+.blob{position:absolute;border-radius:50%}
+.big{font-family:var(--serif);font-size:76px;line-height:.98;letter-spacing:-.03em;margin-top:auto;position:relative}
+.big em{color:var(--apricot)}
+.foot{font-size:12px;opacity:.65;margin-top:28px;position:relative}
+.right{flex:1;display:flex;align-items:center;justify-content:center}
 .form{width:400px}
 </style></head><body><div class="frame"><div class="wrap">
 <div class="left"><div class="logo"><i></i>MindSense</div>
-<div class="big">Check in.<br>Understand.<br>Get support.</div>
-<div class="tag">Short voice or text check-ins that screen for signs of Depression, Anxiety and PTSD, with clear results you can follow over time.</div>
-<div><span class="chip">Voice or text answers</span><span class="chip">Plain-language results</span><span class="chip">You control sharing</span></div>
-<div class="foot">Preliminary screening only. Not a medical diagnosis or emergency service.</div></div>
+<span class="blob" style="width:340px;height:340px;background:var(--apricot);right:-90px;top:90px;opacity:.9"></span>
+<span class="blob" style="width:200px;height:200px;background:#B98AB9;right:150px;top:250px;opacity:.85"></span>
+<span class="blob" style="width:120px;height:120px;border:2px solid var(--sage);right:60px;top:430px"></span>
+<div class="big">Check in.<br><em>Breathe.</em><br>Understand.</div>
+<div class="foot">Preliminary screening · Not a diagnosis · Not an emergency service</div></div>
 <div class="right"><div class="form">
-<h1>Welcome back</h1><div class="sub">Log in to continue to your dashboard</div>
+<h1>Welcome back</h1><div class="sub">Good to see you.</div>
 <div class="f"><label>Email</label><div class="inp">ayesha.khan@example.com</div></div>
 <div class="f"><label>Password</label><div class="inp">••••••••••</div></div>
-<div class="row" style="margin:4px 0 22px;font-size:13px"><span style="display:flex;align-items:center;gap:8px"><span style="width:16px;height:16px;border:1px solid #9ca3af;border-radius:4px;display:inline-block"></span>Keep me signed in</span><span style="color:#2563eb">Forgot password?</span></div>
-<div class="btn p" style="width:100%;padding:12px">Log in</div>
-<div class="muted" style="text-align:center;margin-top:20px">New to MindSense? <span style="color:#2563eb">Create an account</span></div>
+<div class="row" style="margin:2px 0 24px;font-size:13px;color:var(--ink-2)"><span>☐ Stay signed in</span><span style="color:var(--plum);font-weight:600">Forgot?</span></div>
+<div class="btn k" style="width:100%;padding:14px">Log in</div>
+<div class="muted" style="text-align:center;margin-top:22px">New here? <span style="color:var(--plum);font-weight:600">Create an account</span></div>
 </div></div></div></div></body></html>
