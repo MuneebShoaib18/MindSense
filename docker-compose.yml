@@ -82,9 +82,16 @@ services:
     <<: *backend
     command: ["celery", "-A", "app.worker.celery_app", "worker", "--loglevel=INFO", "--concurrency=1"]
     secrets: [audio_kek]
+    environment:   # replaces the shared list, so the audio settings are repeated here
+      TMPDIR: /scratch
+      AUDIO_STORE_DIR: /data/audio_store
+      AUDIO_KEYS_DIR: /data/audio_keys
+      AUDIO_KEK_FILE: /run/secrets/audio_kek
+      HF_HOME: /models/whisper/hf   # the root filesystem is read-only; model downloads go to the volume
     volumes:
       - audio_store:/data/audio_store
       - audio_keys:/data/audio_keys
+      - whisper_models:/models/whisper   # self-hosted Whisper weights (D-52); downloaded on first use
 
   beat:
     <<: *backend
@@ -96,6 +103,8 @@ services:
     image: node:20-alpine
     working_dir: /web
     command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    environment:
+      API_URL: http://api:8000
     volumes:
       - ./frontend:/web
     ports:
@@ -104,6 +113,7 @@ services:
 
 volumes:
   pg_data:
+  whisper_models:       # Whisper model weights only (no participant data)
   redis_data:
   audio_store:          # encrypted audio only; EXCLUDE from every backup
   audio_keys:           # RAM keystore; EXCLUDE from every backup

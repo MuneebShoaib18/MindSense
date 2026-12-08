@@ -12,6 +12,12 @@ dependencies = [
     "pydantic-settings>=2.4",
     "celery[redis]>=5.4",
     "argon2-cffi>=23.1",
+    "cryptography>=42",
+    "python-multipart>=0.0.9",
+    "pyjwt>=2.8",
+    "email-validator>=2.1",
+    "faster-whisper>=1.1",  # self-hosted speech to text (D-52)
+    "av>=11,<16",  # faster-whisper 1.2 fails with PyAV 16 and later
 ]
 
 [project.optional-dependencies]
@@ -32,7 +38,7 @@ known-third-party = ["alembic"]
 known-first-party = ["app", "tests"]
 
 [tool.ruff.lint.flake8-bugbear]
-extend-immutable-calls = ["fastapi.Depends"]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.File", "fastapi.Form"]
 
 [tool.ruff.lint.per-file-ignores]
 "alembic/versions/*" = ["E501"]

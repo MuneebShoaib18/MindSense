@@ -17,7 +17,7 @@ Check this list before making assumptions. When a question is answered, record t
 | Q10 | Hosting target (university server, cloud VM, or local demo machine) and GPU availability | Performance targets and deployment | Docker Compose on a CPU VM; GPU optional |
 | Q11 | Ethics approval and consent wording; data retention period for text and results | Real participants in the usability study | Ask the supervisor about the department's process |
 | Q12 | Helpline numbers (Umang 0311-7786264, 1122): verified for the release region? | Safety | Re-verify before demo or release |
-| Q13 | Frontend tooling: Vite or Next.js? TypeScript? | Repository setup | Vite + React 18 + TypeScript + Tailwind |
+| Q13 | **Resolved (D-49: Vite + React + TypeScript, React Router, plain CSS from the mock-ups)** ~~Frontend tooling: Vite or Next.js? TypeScript?~~ | Repository setup | Vite + React 18 + TypeScript + Tailwind |
 | Q14 | Email verification and password reset: not in the SRDS scope | Security expectation | Out of scope unless the supervisor asks |
 | Q15 | **Resolved (D-33: EATD-Corpus excluded from V1)** ~~**EATD-Corpus is Mandarin.** Under English only (D-29), drop it, or use it only for audio-feature experiments?~~ | | |
 | Q16 | **Resolved (D-34: PHQ-8 and PC-PTSD-5 added; PCL-5 future only)** ~~Also add validated **PHQ-8** (depression) and a **PTSD screen** (PC-PTSD-5, 5 items, or PCL-5, 20 items) alongside the ML results, as was done for anxiety?~~ | | |

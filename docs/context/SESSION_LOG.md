@@ -64,3 +64,53 @@ Template:
 - Next: run `docker compose up` on a team machine; Phase 2 (accounts, consent, sharing); submit the dataset application; SRDS v2.1 update
 - Blockers: model training blocked until Gate G1; Docker not yet tried on a real host
 
+
+## 2026-12-05 · Phase 2 backend
+- Worked on: accounts, roles, consent and admin (UC-01, UC-02, UC-03, UC-09).
+- Done:
+  - `backend/app/api/`: error format, auth guards, schemas; routes `auth` (register, login, logout, me), `privacy` (consent, link, sharing, delete account), `admin` (list, approve, reject, activate, deactivate).
+  - `app/core/tokens.py` (JWT); `app/services/notifications.py` (D-44 withdraw and revoke, UNDELIVERABLE on counselor deactivation or deletion).
+  - Migration `0003` adds `users.token_version`; `jwt_secret` Docker secret added to compose and `scripts/make_secrets.sh`.
+  - 37 new tests (77 total) on PostgreSQL 16, including the D-44 notification rules.
+- Decisions: D-48
+- Next: Phase 2 frontend; decide on login rate limiting; then Phase 3
+- Blockers: model training blocked until Gate G1; Docker not yet tried on a real host
+
+## 2026-12-05 · Phase 2 frontend
+- Worked on: screens 1 to 4 and 9 (Login, Sign Up, Participant Dashboard, Consent & Privacy, Admin), plus a Counselor Dashboard shell.
+- Done:
+  - `frontend/src/`: `api.ts` (client, error shape, token), `auth.tsx` (session context), `components/` (Layout with role nav, Toggle, SupportNotice with D-46 texts), `pages/`, `styles.css` (from the mock-ups).
+  - `GET /auth/me` returns the counselor's `inviteCode`; test added.
+  - Checked end to end in Chromium against the real API: counselor sign-up, pending login, admin approval, invite code, participant sign-up, consent, linking, sharing off, logout, role guards, account deletion, mobile layout.
+- Decisions: D-49; resolved Q13
+- Next: Phase 3 (check-in capture)
+- Blockers: model training blocked until Gate G1; Docker not yet tried on a real host
+
+## 2026-12-06 · Fixes and visual redesign
+- Done: the frontend dev proxy now defaults to localhost:8000; the JWT key works with no setup (Docker secret removed, BOM-tolerant, random in-memory fallback; D-48 updated); warm visual redesign of all Phase 2 screens (D-50), checked end to end in Chromium.
+- Decisions: D-50
+- Next: Phase 3 (check-in capture)
+
+## 2026-12-06 · Phase 3: check-in capture
+- Worked on: UC-04, UC-11 and a basic UC-05 report.
+- Done:
+  - Backend: `services/scoring.py`, `crisis.py`, `audio_crypto.py`, `audio_erasure.py`, `notifications.decide`; routes `checkins` and `results`; `worker/dispatch.py`; real `screening.screen_session` and `cleanup.delete_expired_audio`; account deletion erases audio; migration `0004`.
+  - Dockerfile reads dependencies from `pyproject.toml` (fixes the missing `pyjwt` in Docker).
+  - Frontend: check-in flow (mode choice, wellbeing with voice recorder or typing, questionnaires with skip, PC-PTSD-5 exposure gate, safety question, review), crisis panel, Analyzing screen with polling, report page.
+  - 65 new tests (143 total), including audio erasure verification; full voice check-in run in Chromium with a fake microphone and a real worker.
+  - Opened PR MuneebShoaib18/MindSense#1 for Phase 2.
+- Decisions: D-51
+- Next: crisis lexicon review (Q7); counselor dashboard and notifications; history, trends and PDF; dataset application
+- Blockers: model training blocked until Gate G1
+
+## 2026-12-08 · Phase 4 (pre-G1): speech to text and text preparation
+- Worked on: Mod-I, 03 §7.1 and §7.2
+- Done:
+  - `services/stt.py` (faster-whisper, English, in-memory decoding, segment quality checks), `services/text_prep.py` (cleaning, word count, sufficiency rule).
+  - Screening job transcribes voice answers, runs the crisis lexicon on transcripts and applies the sufficiency rule.
+  - Worker gets a `whisper_models` volume; settings and `.env.example` updated; `av<16` pinned.
+  - `ml/text/prepare_daicwoz.py`, checked on fake data only.
+  - 16 new tests (159 total). The real Whisper model was not run here (model download blocked in this environment); decoding WebM and WAV from memory was checked.
+- Decisions: D-52
+- Next: Phase 5 pre-G1 (audio preprocessing and features) or Phases 7 and 8; dataset application
+- Blockers: model training blocked until Gate G1

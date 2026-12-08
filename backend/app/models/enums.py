@@ -55,6 +55,7 @@ class SessionErrorCode(StrEnum):
     TIMEOUT = "TIMEOUT"
     STORAGE_ERROR = "STORAGE_ERROR"
     AUDIO_KEY_LOST = "AUDIO_KEY_LOST"  # RAM keystore lost on restart (D-45)
+    QUEUE_UNAVAILABLE = "QUEUE_UNAVAILABLE"  # the job could not be enqueued (D-51)
 
 
 class QuestionnaireStatus(StrEnum):
@@ -106,6 +107,7 @@ class Confidence(StrEnum):
 class InconclusiveReason(StrEnum):
     INSUFFICIENT_TEXT = "INSUFFICIENT_TEXT"
     LOW_CONFIDENCE = "LOW_CONFIDENCE"
+    MODEL_UNAVAILABLE = "MODEL_UNAVAILABLE"  # no validated model deployed yet (Gate G1, D-51)
 
 
 class TextSource(StrEnum):
