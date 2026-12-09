@@ -124,3 +124,6 @@ Template:
 - Added `backend/app/services/audio_intel.py`: in-memory decoding, webrtcvad speech detection, quality score Q, eGeMAPS + spectral + pause features; wired into the screening task beside speech to text; migration `0005` adds 4 columns to `responses`.
 - 15 new tests with synthetic signals; 174 tests pass on PostgreSQL 16.
 - Next: DAIC-WOZ audio feature extraction script for after G1; check the Docker image builds with the new audio libraries.
+
+## 2026-12-09: SRDS v2.1 draft
+- Made `docs/srds/MindSense_SRDS_v2.1.docx` (tracked changes) for the adaptive assessment spec. See D-55. Still to do: fully dressed UC-12/UC-13, UC-04 rewrite, redraw diagrams, supervisor approval.
