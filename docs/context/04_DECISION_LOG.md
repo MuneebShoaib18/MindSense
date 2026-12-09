@@ -417,3 +417,10 @@ The project owner approved in-app-only notifications (no email or SMS in V1) and
 - **If a library is missing,** the check-in still completes and the columns stay NULL. Config switch: `AUDIO_ANALYSIS_ENABLED`.
 - **Tests** use synthetic vowel-like signals only (no real voices): silence, clean, noisy, clipped and too-short cases, the eGeMAPS pitch value, decoding at 8 kHz, pipeline storage and the database constraints.
 - Alternatives: weighted average for Q (rejected: a silent or very noisy clip could still pass); Silero VAD (heavier, needs PyTorch); storing features in a separate table (not allowed, 7 tables only).
+
+**D-55 · 2026-12-09 · SRDS v2.1 draft for adaptive assessment (pending supervisor approval)**
+- `docs/srds/MindSense_SRDS_v2.1.docx` is SRDS v2 with tracked changes (author "Claude (draft)"), so the team can accept or reject each change in Word.
+- Adds sections 3.1.7 Adaptive Assessment, 3.1.8 Safety Support and 3.1.9 Longitudinal Memory and Scheduling (SFR-027 to SFR-041, Tables 3.7 to 3.9). Old Tables 3.7 to 3.19 are renumbered 3.10 to 3.22.
+- Anxiety is shown from GAD-7 only. ML indicators cover Depression and PTSD. Questionnaire scores stay separate from indicators.
+- Adds UC-12 Manage Remembered Information and UC-13 Get Support Now to the use case summary. Their fully dressed tables, the UC-04 rewrite and the diagrams (use case, sequence, ERD) are not done yet.
+- Not final until the supervisor approves, including the two new tables this needs (amends the 7-table rule).
